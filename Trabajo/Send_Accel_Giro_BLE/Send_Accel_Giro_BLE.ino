@@ -45,6 +45,11 @@ void setup() {
   uartService.addCharacteristic(rxChar);
   uartService.addCharacteristic(txChar);
   BLE.addService(uartService);
+
+
+  // NUEVA LÍNEA: Fuerza conexión BLE rápida (7.5 ms - 15 ms) para evitar pérdida de paquetes
+  BLE.setConnectionInterval(0x0006, 0x000C);
+  
   BLE.advertise();
 
   setLED(false, false, true); // Azul: listo y esperando conexión
