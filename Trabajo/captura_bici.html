@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capturador IMU Bici</title>
+  <style>
+    body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 15px; }
+    button { width: 100%; padding: 16px; margin: 6px 0; font-size: 17px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; }
+    .btn-conn { background: #2196F3; color: white; }
+    .btn-cat { background: #2e2e2e; color: #eee; border: 1px solid #444; }
+    .btn-cat.active { background: #2e7d32; border-color: #66bb6a; }
+    .btn-stop { background: #d32f2f; color: white; margin-top: 15px; }
+    #status { margin: 12px 0; font-size: 15px; color: #bbb; }
+  </style>
+</head>
+<body>
+  <h2>BiciIMU Logger (119 Hz)</h2>
+  <button class="btn-conn" onclick="connectBLE()">1. Conectar Arduino BLE</button>
+  <div id="status">Desconectado</div>
+
+  <div id="controls" style="display:none;">
+    <button class="btn-cat" onclick="startRec('carretera_llano', this)">Carretera - Llano</button>
+    <button class="btn-cat" onclick="startRec('carretera_subida', this)">Carretera - Subida</button>
+    <button class="btn-cat" onclick="startRec('carretera_bajada', this)">Carretera - Bajada</button>
+    <button class="btn-cat" onclick="startRec('grava_llano', this)">Grava - Llano</button>
+    <button class="btn-cat" onclick="startRec('grava_subida', this)">Grava - Subida</button>
+    <button class="btn-cat" onclick="startRec('grava_bajada', this)">Grava - Bajada</button>
+    <button class="btn-cat" onclick="startRec('sendero_llano', this)">Sendero - Llano</button>
+    <button class="btn-cat" onclick="startRec('sendero_subida', this)">Sendero - Subida</button>
+    <button class="btn-cat" onclick="startRec('sendero_bajada', this)">Sendero - Bajada</button>
+    <button class="btn-stop" onclick="stopRec()">PARAR Y GUARDAR CSV</button>
+  </div>
+
+  <script>
+    const SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+    const TX_UUID      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+    let rxChar, txChar, currentLabel = '', csvRows = [], sampleCount = 0;
+
+    async function connectBLE() {
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ name: 'BiciIMU_Rev1' }],
+          optionalServices: [SERVICE_UUID]
+        });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        rxChar = await service.getCharacteristic(RX_UUID);
+        txChar = await service.getCharacteristic(TX_UUID);
+        await txChar.startNotifications();
+        txChar.addEventListener('characteristicvaluechanged', handleData);
+        document.getElementById('status').innerText = 'Conectado a BiciIMU_Rev1';
+        document.getElementById('controls').style.display = 'block';
+      } catch (e) {
+        alert('Error BLE: ' + e);
+      }
+    }
+
+    function handleData(event) {
+      const view = event.target.value;
+      // Cada paquete trae 5 muestras de 28 bytes (4 bytes uint32 + 6 * 4 bytes float32)
+      for (let offset = 0; offset + 28 <= view.byteLength; offset += 28) {
+        const t  = view.getUint32(offset, true);
+        const ax = view.getFloat32(offset + 4, true).toFixed(4);
+        const ay = view.getFloat32(offset + 8, true).toFixed(4);
+        const az = view.getFloat32(offset + 12, true).toFixed(4);
+        const gx = view.getFloat32(offset + 16, true).toFixed(4);
+        const gy = view.getFloat32(offset + 20, true).toFixed(4);
+        const gz = view.getFloat32(offset + 24, true).toFixed(4);
+        csvRows.push(`${t},${ax},${ay},${az},${gx},${gy},${gz}`);
+        sampleCount++;
+      }
+      document.getElementById('status').innerText = `Grabando [${currentLabel}]: ${sampleCount} muestras`;
+    }
+
+    async function startRec(label, btn) {
+      if (currentLabel) await stopRec();
+      document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentLabel = label;
+      csvRows = ['timestamp,accX,accY,accZ,gyroX,gyroY,gyroZ'];
+      sampleCount = 0;
+      await rxChar.writeValue(new TextEncoder().encode('1'));
+    }
+
+    async function stopRec() {
+      if (!currentLabel) return;
+      await rxChar.writeValue(new TextEncoder().encode('0'));
+      document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('active'));
+      if (csvRows.length > 1) {
+        const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${currentLabel}.${Date.now()}.csv`;
+        a.click();
+      }
+      document.getElementById('status').innerText = `Guardado ${currentLabel} (${sampleCount} muestras)`;
+      currentLabel = '';
+    }
+  </script>
+</body>
+</html>
