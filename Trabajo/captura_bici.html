@@ -3,32 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Capturador IMU Bici</title>
+  <title>Capturador IMU Bici Pro</title>
   <style>
-    body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 15px; }
-    button { width: 100%; padding: 16px; margin: 6px 0; font-size: 17px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; }
+    body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 14px; margin: 0; }
+    h2 { margin: 8px 0; font-size: 20px; }
+    button { width: 100%; padding: 14px; margin: 5px 0; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; }
     .btn-conn { background: #2196F3; color: white; }
-    .btn-cat { background: #2e2e2e; color: #eee; border: 1px solid #444; }
+    .btn-dir  { background: #673AB7; color: white; }
+    .btn-cat  { background: #262626; color: #eee; border: 1px solid #444; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; }
+    .btn-cat.prep   { background: #ef6c00; border-color: #ffa726; }
     .btn-cat.active { background: #2e7d32; border-color: #66bb6a; }
-    .btn-stop { background: #d32f2f; color: white; margin-top: 15px; }
-    #status { margin: 12px 0; font-size: 15px; color: #bbb; }
+    .cat-time { font-size: 13px; color: #aaa; font-weight: normal; background: #181818; padding: 3px 8px; border-radius: 6px; }
+    .btn-cat.active .cat-time, .btn-cat.prep .cat-time { color: #fff; background: rgba(0,0,0,0.25); }
+    .btn-stop { background: #d32f2f; color: white; margin-top: 14px; padding: 18px; font-size: 18px; }
+    #timerBox { background: #1e1e1e; border: 1px solid #333; border-radius: 10px; padding: 10px; margin: 10px 0; }
+    #timer { font-size: 32px; font-weight: bold; font-variant-numeric: tabular-nums; color: #4caf50; }
+    #status { font-size: 14px; color: #bbb; margin-top: 4px; }
+    #folderStatus { font-size: 13px; color: #b39ddb; margin-bottom: 8px; word-break: break-all; }
   </style>
 </head>
 <body>
   <h2>BiciIMU Logger (119 Hz)</h2>
   <button class="btn-conn" onclick="connectBLE()">1. Conectar Arduino BLE</button>
-  <div id="status">Desconectado</div>
+  <button class="btn-dir" onclick="selectFolder()">2. Seleccionar Descargas (crea subcarpeta)</button>
+  <div id="folderStatus">Carpeta: Descargas (sin subcarpeta seleccionada)</div>
+
+  <div id="timerBox">
+    <div id="timer">00:00</div>
+    <div id="status">Desconectado</div>
+  </div>
 
   <div id="controls" style="display:none;">
-    <button class="btn-cat" onclick="startRec('carretera_llano', this)">Carretera - Llano</button>
-    <button class="btn-cat" onclick="startRec('carretera_subida', this)">Carretera - Subida</button>
-    <button class="btn-cat" onclick="startRec('carretera_bajada', this)">Carretera - Bajada</button>
-    <button class="btn-cat" onclick="startRec('grava_llano', this)">Grava - Llano</button>
-    <button class="btn-cat" onclick="startRec('grava_subida', this)">Grava - Subida</button>
-    <button class="btn-cat" onclick="startRec('grava_bajada', this)">Grava - Bajada</button>
-    <button class="btn-cat" onclick="startRec('sendero_llano', this)">Sendero - Llano</button>
-    <button class="btn-cat" onclick="startRec('sendero_subida', this)">Sendero - Subida</button>
-    <button class="btn-cat" onclick="startRec('sendero_bajada', this)">Sendero - Bajada</button>
+    <button class="btn-cat" data-cat="carretera_llano" onclick="startRec('carretera_llano', this)">
+      <span>Carretera - Llano</span><span class="cat-time" id="tot_carretera_llano">00:00</span>
+    </button>
+    <button class="btn-cat" data-cat="carretera_subida" onclick="startRec('carretera_subida', this)">
+      <span>Carretera - Subida</span><span class="cat-time" id="tot_carretera_subida">00:00</span>
+    </button>
+    <button class="btn-cat" data-cat="carretera_bajada" onclick="startRec('carretera_bajada', this)">
+      <span>Carretera - Bajada</span><span class="cat-time" id="tot_carretera_bajada">00:00</span>
+    </button>
+    <button class="btn-cat" data-cat="grava_llano" onclick="startRec('grava_llano', this)">
+      <span>Grava - Llano</span><span class="cat-time" id="tot_grava_llano">00:00</span>
+    </button>
+    <button class="btn-cat" data-cat="grava_subida" onclick="startRec('grava_subida', this)">
+      <span>Grava - Subida</span><span class="cat-time" id="tot_grava_subida">00:00</span>
+    </button>
+    <button class="btn-cat" data-cat="grava_bajada" onclick="startRec('grava_bajada', this)">
+      <span>Grava - Bajada</span><span class="cat-time" id="tot_grava_bajada">00:00</span>
+    </button>
+    <button class="btn-cat" data-cat="sendero_llano" onclick="startRec('sendero_llano', this)">
+      <span>Sendero - Llano</span><span class="cat-time" id="tot_sendero_llano">00:00</span>
+    </button>
+    <button class="btn-cat" data-cat="sendero_subida" onclick="startRec('sendero_subida', this)">
+      <span>Sendero - Subida</span><span class="cat-time" id="tot_sendero_subida">00:00</span>
+    </button>
+    <button class="btn-cat" data-cat="sendero_bajada" onclick="startRec('sendero_bajada', this)">
+      <span>Sendero - Bajada</span><span class="cat-time" id="tot_sendero_bajada">00:00</span>
+    </button>
+
     <button class="btn-stop" onclick="stopRec()">PARAR Y GUARDAR CSV</button>
   </div>
 
@@ -36,8 +69,59 @@
     const SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
     const RX_UUID      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
     const TX_UUID      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+    const WARMUP_MS    = 3000;
 
-    let rxChar, txChar, currentLabel = '', csvRows = [], sampleCount = 0;
+    let rxChar, txChar, sessionDirHandle = null, sessionFolderName = '', wakeLock = null;
+    let currentLabel = '', csvRows = [], sampleCount = 0;
+    let pressStartTime = 0, recStartTime = 0, timerInterval = null;
+    let isWarmingUp = false, firstValidTimestamp = null;
+    const accumulatedSeconds = {};
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(Math.floor(sec % 60)).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function getSessionFolderName() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm   = String(now.getMonth() + 1).padStart(2, '0');
+      const dd   = String(now.getDate()).padStart(2, '0');
+      const hh   = String(now.getHours()).padStart(2, '0');
+      const min  = String(now.getMinutes()).padStart(2, '0');
+      return `DatosBici_Arduino_${yyyy}-${mm}-${dd}_${hh}-${min}`;
+    }
+
+    async function selectFolder() {
+      if (!('showDirectoryPicker' in window)) {
+        alert('Tu navegador móvil no soporta creación de subcarpetas. Se descargarán directamente en Descargas.');
+        return;
+      }
+      try {
+        // El usuario selecciona la carpeta base (ej. Descargas)
+        const baseDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        sessionFolderName = getSessionFolderName();
+        // Crea automáticamente la subcarpeta con fecha, hora y "DatosBici_Arduino"
+        sessionDirHandle = await baseDirHandle.getDirectoryHandle(sessionFolderName, { create: true });
+        document.getElementById('folderStatus').innerText = `Guardando en: /${baseDirHandle.name}/${sessionFolderName}/`;
+      } catch (e) {
+        console.log('Selección de carpeta cancelada:', e);
+      }
+    }
+
+    async function keepScreenAwake(enable) {
+      try {
+        if (enable && 'wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        } else if (!enable && wakeLock !== null) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (err) {
+        console.log('WakeLock no disponible:', err);
+      }
+    }
 
     async function connectBLE() {
       try {
@@ -59,10 +143,14 @@
     }
 
     function handleData(event) {
+      if (isWarmingUp) return;
+
       const view = event.target.value;
-      // Cada paquete trae 5 muestras de 28 bytes (4 bytes uint32 + 6 * 4 bytes float32)
       for (let offset = 0; offset + 28 <= view.byteLength; offset += 28) {
-        const t  = view.getUint32(offset, true);
+        const rawT = view.getUint32(offset, true);
+        if (firstValidTimestamp === null) firstValidTimestamp = rawT;
+        const t  = rawT - firstValidTimestamp;
+
         const ax = view.getFloat32(offset + 4, true).toFixed(4);
         const ay = view.getFloat32(offset + 8, true).toFixed(4);
         const az = view.getFloat32(offset + 12, true).toFixed(4);
@@ -72,31 +160,94 @@
         csvRows.push(`${t},${ax},${ay},${az},${gx},${gy},${gz}`);
         sampleCount++;
       }
-      document.getElementById('status').innerText = `Grabando [${currentLabel}]: ${sampleCount} muestras`;
     }
 
     async function startRec(label, btn) {
       if (currentLabel) await stopRec();
-      document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('active', 'prep'));
+      btn.classList.add('prep');
+
       currentLabel = label;
       csvRows = ['timestamp,accX,accY,accZ,gyroX,gyroY,gyroZ'];
       sampleCount = 0;
+      isWarmingUp = true;
+      firstValidTimestamp = null;
+      pressStartTime = Date.now();
+
+      const timerEl = document.getElementById('timer');
+      timerEl.style.color = '#ffa726';
+      timerEl.innerText = '-00:03';
+      document.getElementById('status').innerText = `Preparando [${currentLabel}]... descarte 3s`;
+
+      await keepScreenAwake(true);
       await rxChar.writeValue(new TextEncoder().encode('1'));
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const sincePress = Date.now() - pressStartTime;
+        if (sincePress < WARMUP_MS) {
+          const rem = Math.ceil((WARMUP_MS - sincePress) / 1000);
+          timerEl.innerText = `-00:0${rem}`;
+        } else {
+          if (isWarmingUp) {
+            isWarmingUp = false;
+            recStartTime = Date.now();
+            btn.classList.remove('prep');
+            btn.classList.add('active');
+            timerEl.style.color = '#4caf50';
+          }
+          const elapsed = (Date.now() - recStartTime) / 1000;
+          timerEl.innerText = formatTime(elapsed);
+          document.getElementById('status').innerText = `Grabando [${currentLabel}] • ${sampleCount} muestras`;
+        }
+      }, 200);
+    }
+
+    async function saveFile(filename, content) {
+      if (sessionDirHandle) {
+        try {
+          const fileHandle = await sessionDirHandle.getFileHandle(filename, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(content);
+          await writable.close();
+          return `Guardado en ${sessionFolderName}/${filename}`;
+        } catch (err) {
+          console.error('Fallo al escribir en subcarpeta, usando descarga estándar:', err);
+        }
+      }
+      // Respaldo si no se seleccionó carpeta o el navegador móvil bloquea File System Access
+      const blob = new Blob([content], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      return `Descargado ${filename}`;
     }
 
     async function stopRec() {
       if (!currentLabel) return;
+      clearInterval(timerInterval);
       await rxChar.writeValue(new TextEncoder().encode('0'));
-      document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('active'));
-      if (csvRows.length > 1) {
-        const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${currentLabel}.${Date.now()}.csv`;
-        a.click();
+      await keepScreenAwake(false);
+
+      document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('active', 'prep'));
+      const timerEl = document.getElementById('timer');
+      timerEl.style.color = '#4caf50';
+
+      let msg = 'Cancelado durante preparación (0 muestras)';
+      if (!isWarmingUp && csvRows.length > 1) {
+        const elapsed = (Date.now() - recStartTime) / 1000;
+        accumulatedSeconds[currentLabel] = (accumulatedSeconds[currentLabel] || 0) + elapsed;
+        const totBadge = document.getElementById(`tot_${currentLabel}`);
+        if (totBadge) totBadge.innerText = formatTime(accumulatedSeconds[currentLabel]);
+
+        const filename = `${currentLabel}.${Date.now()}.csv`;
+        msg = await saveFile(filename, csvRows.join('\n'));
       }
-      document.getElementById('status').innerText = `Guardado ${currentLabel} (${sampleCount} muestras)`;
+
+      isWarmingUp = false;
+      timerEl.innerText = '00:00';
+      document.getElementById('status').innerText = msg;
       currentLabel = '';
     }
   </script>
