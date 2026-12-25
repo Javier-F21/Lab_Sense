@@ -6,7 +6,7 @@
 // ================= CONFIGURACIÓN BLUETOOTH (NORDIC UART) =================
 BLEService uartService("6E400001-B5A3-F393-E0A9-E50E24DCCA9E");
 BLECharacteristic rxChar("6E400002-B5A3-F393-E0A9-E50E24DCCA9E", BLEWrite | BLEWriteWithoutResponse, 20);
-// Ampliamos a 32 bytes para enviar los 6 porcentajes completos sin truncar
+// 32 bytes para enviar los 6 porcentajes completos sin truncar
 BLECharacteristic txChar("6E400003-B5A3-F393-E0A9-E50E24DCCA9E", BLENotify, 32);
 
 // ================= CONFIGURACIÓN DE VENTANAS Y MUESTREO =================
@@ -14,7 +14,7 @@ BLECharacteristic txChar("6E400003-B5A3-F393-E0A9-E50E24DCCA9E", BLENotify, 32);
 #define SAMPLE_PERIOD_US    (1000000UL / SAMPLE_RATE_HZ) // ~8403 us
 #define NUM_AXES            6
 
-// Ventanas exactas de los nuevos modelos
+// Ventanas exactas de los modelos
 #define WIN_SUP_SAMPLES     178   // 1.5 s @ 119 Hz (Superficie: impulse_handle_1184722_4)
 #define WIN_INC_SAMPLES     238   // 2.0 s @ 119 Hz (Inclinación: impulse_handle_1184771_2)
 
@@ -28,18 +28,31 @@ static unsigned long sample_count = 0;
 static unsigned long last_sample_us = 0;
 
 // ================= SUAVIZADO EXPONENCIAL (EMA) Y POSPROCESADO =================
-static const float ALPHA_SUP = 0.55f;
-static const float ALPHA_INC = 0.65f;
+// Peso asignado a la predicción NUEVA (valores bajos = mayor inercia y estabilidad)
+static const float NEW_WEIGHT_SUP = 0.25f; // ~2.0 s de memoria (paso 0.5 s)
+static const float NEW_WEIGHT_INC = 0.22f; // ~4.5 s de memoria (paso 1.0 s)
+
+// Umbrales del filtro híbrido de superficie
+static const float P_CAR_HIGH    = 0.80f;  // Asfalto muy claro
+static const float P_SEN_HIGH    = 0.90f;  // Sendero extremo (sube a 0.95f si solo quieres giros muy bruscos)
+static const float P_CAR_MAX     = 0.65f;  // Máximo asfalto permitido para entrar en grava
+static const float P_GRA_MIN     = 0.10f;  // Mínima probabilidad directa de grava
+static const float P_NON_CAR_MIN = 0.35f;  // Mínima suma (grava + sendero) para rescatar grava
+static const int   HYST_SUP_N    = 2;      // Ventanas consecutivas para confirmar cambio de superficie
 
 static float smooth_sup[3] = { 0.0f }; // [0]=carretera, [1]=grava, [2]=sendero
 static float smooth_inc[3] = { 0.0f }; // [0]=bajada,    [1]=llano, [2]=subida
 static bool first_sup = true;
 static bool first_inc = true;
 
-// Control de histéresis para evitar saltos por baches en carretera
+// Control de histéresis para evitar parpadeos por baches o micro-variaciones
 static int current_sup_idx = 0;
 static int pending_sup_idx = 0;
 static int pending_sup_count = 0;
+
+static int current_inc_idx = 1; // 1 = llano
+static int pending_inc_idx = 1;
+static int pending_inc_count = 0;
 
 // Últimas predicciones válidas
 static const char* last_sup_label = "calculando";
@@ -56,32 +69,43 @@ void setLED(bool r, bool g, bool b) {
   digitalWrite(LEDB, b ? LOW : HIGH);
 }
 
-// Detecta si la bici está detenida (semáforo/parada) según la variación del acelerómetro
+// Detecta si la bici está detenida (semáforo/parada) verificando acelerómetro Y giroscopio
 bool isBikeStopped(int num_samples) {
   int start_sample = WIN_INC_SAMPLES - num_samples;
   float mean_ax = 0.0f, mean_ay = 0.0f, mean_az = 0.0f;
+  float mean_gx = 0.0f, mean_gy = 0.0f, mean_gz = 0.0f;
 
   for (int i = start_sample; i < WIN_INC_SAMPLES; i++) {
     mean_ax += buf_imu[i * NUM_AXES + 0];
     mean_ay += buf_imu[i * NUM_AXES + 1];
     mean_az += buf_imu[i * NUM_AXES + 2];
+    mean_gx += buf_imu[i * NUM_AXES + 3];
+    mean_gy += buf_imu[i * NUM_AXES + 4];
+    mean_gz += buf_imu[i * NUM_AXES + 5];
   }
   mean_ax /= num_samples;
   mean_ay /= num_samples;
   mean_az /= num_samples;
+  mean_gx /= num_samples;
+  mean_gy /= num_samples;
+  mean_gz /= num_samples;
 
-  float sum_sq = 0.0f;
+  float sum_sq_a = 0.0f, sum_sq_g = 0.0f;
   for (int i = start_sample; i < WIN_INC_SAMPLES; i++) {
     float dx = buf_imu[i * NUM_AXES + 0] - mean_ax;
     float dy = buf_imu[i * NUM_AXES + 1] - mean_ay;
     float dz = buf_imu[i * NUM_AXES + 2] - mean_az;
-    sum_sq += (dx * dx + dy * dy + dz * dz);
+    sum_sq_a += (dx * dx + dy * dy + dz * dz);
+
+    float dgx = buf_imu[i * NUM_AXES + 3] - mean_gx;
+    float dgy = buf_imu[i * NUM_AXES + 4] - mean_gy;
+    float dgz = buf_imu[i * NUM_AXES + 5] - mean_gz;
+    sum_sq_g += (dgx * dgx + dgy * dgy + dgz * dgz);
   }
-  return ((sum_sq / num_samples) < 0.15f);
+
+  // En bajada rápida sobre asfalto liso la aceleración es suave, pero el giroscopio sigue oscilando
+  return ((sum_sq_a / num_samples) < 0.08f) && ((sum_sq_g / num_samples) < 12.0f);
 }
-
-
-
 
 void setup() {
   pinMode(LEDR, OUTPUT);
@@ -179,12 +203,7 @@ void loop() {
     int offset = (WIN_INC_SAMPLES - WIN_SUP_SAMPLES) * NUM_AXES;
     signal_t sig;
 
-
-    
-    
-
     numpy::signal_from_buffer(buf_imu + offset, WIN_SUP_SAMPLES * NUM_AXES, &sig);
-    
     ei_impulse_result_t res = { 0 };
 
     ei_default_impulse = impulse_handle_1184722_4;
@@ -197,9 +216,10 @@ void loop() {
       Serial.print("% | Sen:");
       Serial.println(res.classification[2].value * 100, 1);
 
+      // Suavizado EMA con peso correcto sobre la nueva inferencia
       for (size_t i = 0; i < 3; i++) {
         float raw = res.classification[i].value;
-        smooth_sup[i] = first_sup ? raw : (ALPHA_SUP * smooth_sup[i] + (1.0f - ALPHA_SUP) * raw);
+        smooth_sup[i] = first_sup ? raw : (NEW_WEIGHT_SUP * raw + (1.0f - NEW_WEIGHT_SUP) * smooth_sup[i]);
       }
       first_sup = false;
 
@@ -207,21 +227,32 @@ void loop() {
       float p_car = smooth_sup[0];
       float p_gra = smooth_sup[1];
       float p_sen = smooth_sup[2];
+      float p_no_asfalto = p_gra + p_sen;
 
       int candidate_idx = 0;
       float candidate_conf = p_car;
 
-      if (p_sen >= p_car && p_sen >= p_gra) {
-        if (p_sen < 0.85f && p_gra > 0.15f) {
-          candidate_idx = 1; // grava
-          candidate_conf = p_gra;
-        } else {
-          candidate_idx = 2; // sendero
+      if (p_car >= P_CAR_HIGH) {
+        // 1. Asfalto muy claro
+        candidate_idx = 0;
+        candidate_conf = p_car;
+      } else if (p_sen >= P_SEN_HIGH) {
+        // 2. Sendero extremo (giros bruscos / pista muy rota)
+        candidate_idx = 2;
+        candidate_conf = p_sen;
+      } else if (p_car < P_CAR_MAX && (p_gra >= P_GRA_MIN || p_no_asfalto >= P_NON_CAR_MIN)) {
+        // 3. Zona intermedia (duda grava/sendero o vibración de pista) -> Grava
+        candidate_idx = 1;
+        candidate_conf = p_no_asfalto;
+      } else {
+        // 4. Zona neutra -> lo que gane
+        if (p_sen > p_car) {
+          candidate_idx = 2;
           candidate_conf = p_sen;
+        } else {
+          candidate_idx = 0;
+          candidate_conf = p_car;
         }
-      } else if (p_gra > p_car && p_gra > p_sen) {
-        candidate_idx = 1; // grava
-        candidate_conf = p_gra;
       }
 
       if (candidate_idx == current_sup_idx) {
@@ -236,7 +267,8 @@ void loop() {
           pending_sup_count = 1;
         }
 
-        if (pending_sup_count >= 2 || candidate_conf > 0.85f) {
+        // Exigir HYST_SUP_N ventanas seguidas (~1.0 s) o vuelta inequívoca a carretera (>85%)
+        if (pending_sup_count >= HYST_SUP_N || (candidate_idx == 0 && p_car > 0.85f)) {
           current_sup_idx = candidate_idx;
           last_sup_label = res.classification[current_sup_idx].label;
           last_sup_conf = candidate_conf;
@@ -257,6 +289,8 @@ void loop() {
       smooth_inc[0] = 0.0f;
       smooth_inc[1] = 0.99f;
       smooth_inc[2] = 0.0f;
+      current_inc_idx = 1;
+      pending_inc_count = 0;
       last_inc_label = "llano";
       last_inc_conf = 0.99f;
       last_inc_ms = millis() - t0;
@@ -270,7 +304,7 @@ void loop() {
       if (run_classifier(&sig, &res, false) == EI_IMPULSE_OK) {
         for (size_t i = 0; i < 3; i++) {
           float raw = res.classification[i].value;
-          smooth_inc[i] = first_inc ? raw : (ALPHA_INC * smooth_inc[i] + (1.0f - ALPHA_INC) * raw);
+          smooth_inc[i] = first_inc ? raw : (NEW_WEIGHT_INC * raw + (1.0f - NEW_WEIGHT_INC) * smooth_inc[i]);
         }
         first_inc = false;
 
@@ -279,15 +313,40 @@ void loop() {
         float p_lla = smooth_inc[1];
         float p_sub = smooth_inc[2];
 
-        if (p_sub > (p_lla + 0.08f) && p_sub > p_baj) {
-          last_inc_label = res.classification[2].label;
-          last_inc_conf = p_sub;
-        } else if (p_baj > (p_lla + 0.08f) && p_baj > p_sub) {
-          last_inc_label = res.classification[0].label;
-          last_inc_conf = p_baj;
+        int cand_inc_idx = 1; // llano por defecto
+        float cand_inc_conf = p_lla;
+
+        if (p_sub >= 0.48f && p_sub > (p_baj + 0.15f)) {
+          cand_inc_idx = 2; // subida
+          cand_inc_conf = p_sub;
+        } else if (p_baj >= 0.22f && p_sub < 0.25f) {
+          // Rescate de bajada sin pedalear (p_baj ~22-35% aunque p_lla siga alto)
+          cand_inc_idx = 0; // bajada
+          cand_inc_conf = p_baj;
         } else {
-          last_inc_label = res.classification[1].label;
-          last_inc_conf = p_lla;
+          cand_inc_idx = 1; // llano
+          cand_inc_conf = p_lla;
+        }
+
+        // Histéresis temporal: exigir 2 ventanas seguidas (2.0 s) para cambiar de inclinación
+        if (cand_inc_idx == current_inc_idx) {
+          pending_inc_count = 0;
+          last_inc_label = res.classification[current_inc_idx].label;
+          last_inc_conf = cand_inc_conf;
+        } else {
+          if (cand_inc_idx == pending_inc_idx) {
+            pending_inc_count++;
+          } else {
+            pending_inc_idx = cand_inc_idx;
+            pending_inc_count = 1;
+          }
+
+          if (pending_inc_count >= 2) {
+            current_inc_idx = cand_inc_idx;
+            last_inc_label = res.classification[current_inc_idx].label;
+            last_inc_conf = cand_inc_conf;
+            pending_inc_count = 0;
+          }
         }
 
         last_inc_ms = millis() - t0;
