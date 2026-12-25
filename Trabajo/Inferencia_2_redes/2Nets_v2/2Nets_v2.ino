@@ -22,6 +22,14 @@ BLECharacteristic txChar("6E400003-B5A3-F393-E0A9-E50E24DCCA9E", BLENotify, 32);
 #define STEP_SUP_SAMPLES    60    // Inferencia de superficie cada ~0.5 s
 #define STEP_INC_SAMPLES    119   // Inferencia de inclinación cada ~1.0 s
 
+// ================= CALIBRACIÓN DE MONTAJE (PITCH) =================
+static float pitch_cos = 1.0f;       // cos(0) = 1 (sin rotación al arrancar)
+static float pitch_sin = 0.0f;       // sin(0) = 0
+static bool  calibrando = false;
+static int   cal_samples = 0;
+static float cal_ax_sum = 0.0f, cal_ay_sum = 0.0f, cal_az_sum = 0.0f;
+static const int CAL_TARGET_SAMPLES = 119; // 1.0 segundo @ 119 Hz
+
 // Buffer compartido (tamaño del modelo más largo: 238 muestras x 6 ejes = 1428 floats)
 static float buf_imu[WIN_INC_SAMPLES * NUM_AXES];
 static unsigned long sample_count = 0;
@@ -144,13 +152,27 @@ void setup() {
 
 void loop() {
   BLE.poll();
-
-  // LED Verde cuando hay móvil conectado por BLE, Azul cuando está libre
-  if (BLE.connected()) {
-    setLED(false, true, false);
-  } else {
-    setLED(false, false, true);
+  if (rxChar.written()) {
+    uint8_t cmd_buf[20] = {0};
+    int len = rxChar.readValue(cmd_buf, sizeof(cmd_buf) - 1);
+    if (len >= 3 && cmd_buf[0] == 'C' && cmd_buf[1] == 'A' && cmd_buf[2] == 'L') {
+      calibrando = true;
+      cal_samples = 0;
+      cal_ax_sum = cal_ay_sum = cal_az_sum = 0.0f;
+      Serial.println("Iniciando calibración de inclinación en llano (1 s)...");
+    }
   }
+
+  // LED Amarillo (R+G) mientras calibra, Verde si hay BLE, Azul si está libre
+  if (calibrando) {
+    setLED(true, true, false);   // Amarillo: calibrando offset en llano
+  } else if (BLE.connected()) {
+    setLED(false, true, false);  // Verde: conectado por BLE
+  } else {
+    setLED(false, false, true);  // Azul: listo / esperando BLE
+  }
+
+
 
   // Mantener siempre actualizada la última lectura disponible de cada sensor
   static float last_ax = 0.0f, last_ay = 0.0f, last_az = 9.80665f;
@@ -182,14 +204,57 @@ void loop() {
     last_sample_us += SAMPLE_PERIOD_US;
   }
 
+  // 1. Si estamos calibrando, acumulamos muestras crudas (1 segundo)
+  if (calibrando) {
+    cal_ax_sum += last_ax;
+    cal_ay_sum += last_ay;
+    cal_az_sum += last_az;
+    cal_samples++;
+
+    if (cal_samples >= CAL_TARGET_SAMPLES) {
+      float mean_ax = cal_ax_sum / CAL_TARGET_SAMPLES;
+      float mean_ay = cal_ay_sum / CAL_TARGET_SAMPLES;
+      float mean_az = cal_az_sum / CAL_TARGET_SAMPLES;
+
+      // Ángulo de pitch inicial en el plano X-Z (cambia mean_ax por mean_ay si el eje longitudinal es Y)
+      float theta0 = atan2f(mean_ax, mean_az);
+      pitch_cos = cosf(-theta0);
+      pitch_sin = sinf(-theta0);
+
+      // Reiniciamos el suavizado de inclinación para que responda al instante
+      first_inc = true;
+      current_inc_idx = 1; // llano
+      pending_inc_count = 0;
+      calibrando = false;
+
+      float theta0_deg = theta0 * 57.29578f;
+
+      Serial.print("Calibración OK. Offset pitch (grados): ");
+      Serial.println(theta0_deg, 2);
+
+      // Enviar confirmación y ángulo exacto al móvil por BLE
+      if (BLE.connected()) {
+        char cal_msg[24];
+        snprintf(cal_msg, sizeof(cal_msg), "CAL_OK,%.1f", theta0_deg);
+        txChar.writeValue((uint8_t*)cal_msg, strlen(cal_msg));
+      }
+
+
+    }
+  }
+
+  // 2. Rotar el acelerómetro con el ángulo calibrado antes de guardarlo en buf_imu
+  float ax_cal = last_ax * pitch_cos + last_az * pitch_sin;
+  float az_cal = -last_ax * pitch_sin + last_az * pitch_cos;
+
   // Desplazar ventana circular hacia la izquierda
   memmove(buf_imu, buf_imu + NUM_AXES, (WIN_INC_SAMPLES - 1) * NUM_AXES * sizeof(float));
 
   // Insertar muestra más reciente al final
   int idx = (WIN_INC_SAMPLES - 1) * NUM_AXES;
-  buf_imu[idx + 0] = last_ax;
+  buf_imu[idx + 0] = ax_cal;
   buf_imu[idx + 1] = last_ay;
-  buf_imu[idx + 2] = last_az;
+  buf_imu[idx + 2] = az_cal;
   buf_imu[idx + 3] = last_gx;
   buf_imu[idx + 4] = last_gy;
   buf_imu[idx + 5] = last_gz;

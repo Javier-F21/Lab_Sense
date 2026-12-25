@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EDGE // TELEMETRY UNIT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #1a1c1e;
+      --lcd-bg: #eef1ee;
+      --lcd-card: #ffffff;
+      --lcd-header: #16181a;
+      --lcd-border: #8d968e;
+      --text-main: #0e110f;
+      --text-muted: #4b554d;
+      --accent-bar: #16181a;
+      --accent-alert: #c82333;
+      --accent-ok: #198754;
+      --accent-cal: #0d6efd;
+      --grid-line: #b8c0b9;
+    }
+
+    body.night {
+      --lcd-bg: #0c0e0d;
+      --lcd-card: #151816;
+      --lcd-header: #000000;
+      --lcd-border: #343b36;
+      --text-main: #f2f5f2;
+      --text-muted: #8f9c92;
+      --accent-bar: #e0e6e1;
+      --accent-alert: #ff4d5e;
+      --accent-ok: #2ecc71;
+      --accent-cal: #3b82f6;
+      --grid-line: #2a302c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Barlow Condensed', sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .device-frame {
+      width: 100%;
+      max-width: 480px;
+      background: var(--lcd-bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      border-left: 2px solid #2c3034;
+      border-right: 2px solid #2c3034;
+    }
+
+    .top-bar {
+      background: var(--lcd-header);
+      color: #ffffff;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #000;
+    }
+
+    .status-group { display: flex; align-items: center; gap: 8px; }
+
+    .ble-indicator { display: inline-flex; align-items: center; gap: 5px; font-weight
