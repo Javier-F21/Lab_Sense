@@ -74,4 +74,709 @@
 
     .status-group { display: flex; align-items: center; gap: 8px; }
 
-    .ble-indicator { display: inline-flex; align-items: center; gap: 5px; font-weight
+    .ble-indicator { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+    .ble-dot { width: 8px; height: 8px; border-radius: 50%; background: #6c757d; }
+    .ble-dot.connected { background: #2ecc71; box-shadow: 0 0 6px #2ecc71; }
+    .ble-dot.error { background: #ff4d5e; }
+
+    .mode-btn {
+      background: #2b3035;
+      color: #fff;
+      border: 1px solid #555;
+      padding: 2px 7px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.68rem;
+      cursor: pointer;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 2px solid var(--lcd-border);
+      background: var(--grid-line);
+      gap: 2px;
+    }
+
+    .data-field {
+      background: var(--lcd-card);
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .data-field.full-width { grid-column: span 2; padding: 10px 12px 12px; }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--grid-line);
+      padding-bottom: 3px;
+      margin-bottom: 6px;
+    }
+
+    .field-main-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .primary-value {
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-metric {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-unit {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .conf-track {
+      width: 100%;
+      height: 6px;
+      background: var(--grid-line);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .conf-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-bar);
+      transition: width 0.2s linear;
+    }
+
+    .profile-box {
+      width: 96px;
+      height: 44px;
+      border: 1px solid var(--grid-line);
+      background: var(--lcd-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-box svg { width: 88px; height: 36px; stroke: var(--text-main); fill: none; stroke-width: 2.5; }
+
+    .prob-list { display: flex; flex-direction: column; gap: 3px; font-family: 'Roboto Mono', monospace; font-size: 0.72rem; }
+    .prob-item { display: flex; align-items: center; gap: 6px; }
+    .prob-lbl { width: 26px; font-weight: 700; color: var(--text-muted); }
+    .prob-mini-bar { flex: 1; height: 5px; background: var(--grid-line); }
+    .prob-mini-fill { height: 100%; background: var(--accent-bar); width: 0%; }
+    .prob-num { width: 28px; text-align: right; }
+
+    .hardware-keys {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.8fr 0.8fr;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--lcd-bg);
+      border-bottom: 2px solid var(--lcd-border);
+    }
+
+    .hw-btn {
+      background: var(--lcd-header);
+      color: #ffffff;
+      border: 1px solid #000;
+      padding: 10px 4px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .hw-btn:active { opacity: 0.8; transform: translateY(1px); }
+    .hw-btn.primary { background: var(--accent-ok); border-color: #0f5132; }
+    .hw-btn.danger { background: var(--accent-alert); border-color: #842029; }
+    .hw-btn.cal { background: var(--accent-cal); border-color: #0a58ca; }
+    .hw-btn.secondary { background: var(--lcd-card); color: var(--text-main); border: 1.5px solid var(--lcd-border); }
+
+    .cal-banner {
+      display: none;
+      padding: 6px 10px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      border-bottom: 2px solid var(--lcd-border);
+      text-transform: uppercase;
+    }
+    .cal-banner.working {
+      display: block;
+      background: #fff3cd;
+      color: #664d03;
+    }
+    .cal-banner.ok {
+      display: block;
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+    .cal-banner.err {
+      display: block;
+      background: #f8d7da;
+      color: #842029;
+    }
+    body.night .cal-banner.working { background: #332701; color: #ffda6a; }
+    body.night .cal-banner.ok { background: #051b11; color: #75b798; }
+    body.night .cal-banner.err { background: #2c0b0e; color: #ea868f; }
+
+    .log-section { flex: 1; display: flex; flex-direction: column; padding: 8px 10px; overflow: hidden; }
+
+    .log-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .csv-btn {
+      background: var(--lcd-card);
+      color: var(--text-main);
+      border: 1px solid var(--lcd-border);
+      padding: 2px 8px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lap-table-wrap { flex: 1; overflow-y: auto; border: 1px solid var(--lcd-border); background: var(--lcd-card); }
+    table { width: 100%; border-collapse: collapse; font-family: 'Roboto Mono', monospace; font-size: 0.72rem; }
+    th {
+      background: var(--lcd-header);
+      color: #fff;
+      text-align: left;
+      padding: 4px 6px;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    td { padding: 5px 6px; border-bottom: 1px solid var(--grid-line); text-transform: uppercase; }
+    tr:nth-child(even) td { background: rgba(128, 128, 128, 0.05); }
+
+    .rx-debug {
+      background: #000;
+      color: #2ecc71;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.68rem;
+      padding: 4px 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="device-frame">
+    <div class="top-bar">
+      <div class="status-group">
+        <span class="ble-indicator">
+          <span class="ble-dot" id="bleDot"></span>
+          <span id="bleLabel">BLE OFF</span>
+        </span>
+        <span id="pktCounter">PKT:0</span>
+      </div>
+      <div class="status-group">
+        <span id="clockDisplay">--:--</span>
+        <button class="mode-btn" id="themeToggle">NOCHE</button>
+      </div>
+    </div>
+
+    <div class="data-grid">
+      <div class="data-field full-width">
+        <div class="field-header">
+          <span>TERRENO / SUPERFICIE</span>
+          <span id="supConfHeader">-- %</span>
+        </div>
+        <div class="field-main-row">
+          <div class="primary-value" id="supValue">---</div>
+          <div class="profile-box" id="supGraphic">
+            <svg viewBox="0 0 88 36"><line x1="6" y1="26" x2="82" y2="26"/></svg>
+          </div>
+        </div>
+        <div class="conf-track"><div class="conf-fill" id="supBar"></div></div>
+      </div>
+
+      <div class="data-field full-width">
+        <div class="field-header">
+          <span>PERFIL / PENDIENTE</span>
+          <span id="incConfHeader">-- %</span>
+        </div>
+        <div class="field-main-row">
+          <div class="primary-value" id="incValue">---</div>
+          <div class="profile-box" id="incGraphic">
+            <svg viewBox="0 0 88 36"><line x1="6" y1="20" x2="82" y2="20"/></svg>
+          </div>
+        </div>
+        <div class="conf-track"><div class="conf-fill" id="incBar"></div></div>
+      </div>
+
+      <div class="data-field">
+        <div class="field-header"><span>TIEMPO SESIÓN</span><span>TMR</span></div>
+        <div class="sub-metric" id="timerValue">00:00:00</div>
+      </div>
+
+      <div class="data-field">
+        <div class="field-header"><span>CONF. SUP / INC</span><span>%</span></div>
+        <div class="sub-metric"><span id="confSupVal">--</span><span class="sub-unit">/</span><span id="confIncVal">--</span></div>
+      </div>
+
+      <div class="data-field">
+        <div class="field-header"><span>LATENCIA DSP</span><span>MS</span></div>
+        <div class="sub-metric"><span id="latSupVal">--</span><span class="sub-unit">/</span><span id="latIncVal">--</span></div>
+      </div>
+
+      <div class="data-field">
+        <div class="field-header"><span>DISTRIBUCIÓN</span><span>%</span></div>
+        <div class="prob-list">
+          <div class="prob-item">
+            <span class="prob-lbl">CAR</span>
+            <div class="prob-mini-bar"><div class="prob-mini-fill" id="barC"></div></div>
+            <span class="prob-num" id="pctC">--</span>
+          </div>
+          <div class="prob-item">
+            <span class="prob-lbl">GRV</span>
+            <div class="prob-mini-bar"><div class="prob-mini-fill" id="barG"></div></div>
+            <span class="prob-num" id="pctG">--</span>
+          </div>
+          <div class="prob-item">
+            <span class="prob-lbl">SND</span>
+            <div class="prob-mini-bar"><div class="prob-mini-fill" id="barS"></div></div>
+            <span class="prob-num" id="pctS">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hardware-keys">
+      <button class="hw-btn primary" id="connectBtn">CONECTAR</button>
+      <button class="hw-btn cal" id="calBtn">CAL LLANO</button>
+      <button class="hw-btn secondary" id="lapBtn">LAP</button>
+      <button class="hw-btn secondary" id="timerBtn">START</button>
+    </div>
+
+    <div class="cal-banner" id="calBanner"></div>
+
+    <div class="log-section">
+      <div class="log-toolbar">
+        <span>TRAMOS DETECTADOS (<span id="lapCount">0</span>)</span>
+        <button class="csv-btn" id="exportCsvBtn">EXPORT CSV</button>
+      </div>
+      <div class="lap-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>HORA</th>
+              <th>TERRENO</th>
+              <th>PERFIL</th>
+              <th>CONF</th>
+            </tr>
+          </thead>
+          <tbody id="lapTableBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">SIN DATOS DE TELEMETRÍA</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rx-debug" id="rxDebug">RX BLE: esperando conexión...</div>
+  </div>
+
+  <script>
+    const UART_SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const UART_RX_CHAR_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+    const UART_TX_CHAR_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+    let bleDevice = null;
+    let rxCharBLE = null;
+    let rxBuffer = '';
+    let pktCount = 0;
+    let timerRunning = false;
+    let elapsedSec = 0;
+    let timerInterval = null;
+    let wakeLock = null;
+    let prevSup = '';
+    let prevInc = '';
+    let lapCounter = 0;
+    const sessionRecords = [];
+
+    let latestSupProbs = { c: 0, g: 0, s: 0 };
+    let latestIncProbs = { b: 0, l: 0, s: 0 };
+
+    const SUP_MAP = { C: 'CARRETERA', G: 'GRAVA', S: 'SENDERO' };
+    const INC_MAP = { B: 'BAJADA', L: 'LLANO', S: 'SUBIDA' };
+
+    const SUP_GRAPHICS = {
+      CARRETERA: '<svg viewBox="0 0 88 36"><line x1="6" y1="26" x2="82" y2="26"/><line x1="14" y1="22" x2="26" y2="22" stroke-width="1.5"/><line x1="38" y1="22" x2="50" y2="22" stroke-width="1.5"/><line x1="62" y1="22" x2="74" y2="22" stroke-width="1.5"/></svg>',
+      GRAVA: '<svg viewBox="0 0 88 36"><polyline points="6,26 14,22 22,27 30,21 38,26 46,22 54,27 62,21 70,26 82,23"/></svg>',
+      SENDERO: '<svg viewBox="0 0 88 36"><path d="M6,26 Q18,12 28,25 T50,24 T72,18 L82,25"/></svg>'
+    };
+
+    const INC_GRAPHICS = {
+      SUBIDA: '<svg viewBox="0 0 88 36"><polyline points="8,30 78,8"/><polyline points="64,8 78,8 78,22"/></svg>',
+      LLANO: '<svg viewBox="0 0 88 36"><line x1="8" y1="20" x2="78" y2="20"/><polyline points="66,13 78,20 66,27"/></svg>',
+      BAJADA: '<svg viewBox="0 0 88 36"><polyline points="8,8 78,30"/><polyline points="78,16 78,30 64,30"/></svg>'
+    };
+
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('clockDisplay').textContent =
+        now.toTimeString().slice(0, 5);
+    }, 1000);
+
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      document.body.classList.toggle('night');
+      e.target.textContent = document.body.classList.contains('night') ? 'DÍA' : 'NOCHE';
+    });
+
+    function showCalBanner(type, text) {
+      const banner = document.getElementById('calBanner');
+      banner.className = `cal-banner ${type}`;
+      banner.textContent = text;
+    }
+
+    async function calibrarLlano() {
+      if (!bleDevice || !bleDevice.gatt.connected || !rxCharBLE) {
+        showCalBanner('err', 'CONECTA PRIMERO LA PLACA POR BLE');
+        return;
+      }
+      try {
+        const data = new TextEncoder().encode('CAL');
+        if (rxCharBLE.writeValueWithoutResponse) {
+          await rxCharBLE.writeValueWithoutResponse(data);
+        } else {
+          await rxCharBLE.writeValue(data);
+        }
+        showCalBanner('working', 'CALIBRANDO EN LLANO (1 s)... LED AMARILLO');
+      } catch (err) {
+        showCalBanner('err', `ERROR AL CALIBRAR: ${err.message}`);
+      }
+    }
+
+    document.getElementById('calBtn').addEventListener('click', calibrarLlano);
+
+    function formatHMS(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function toggleTimer(forceStart = false) {
+      const btn = document.getElementById('timerBtn');
+      if (!timerRunning || forceStart) {
+        if (!timerRunning) {
+          timerRunning = true;
+          btn.textContent = 'PAUSE';
+          timerInterval = setInterval(() => {
+            elapsedSec++;
+            document.getElementById('timerValue').textContent = formatHMS(elapsedSec);
+          }, 1000);
+        }
+      } else {
+        timerRunning = false;
+        btn.textContent = 'START';
+        clearInterval(timerInterval);
+      }
+    }
+
+    document.getElementById('timerBtn').addEventListener('click', () => toggleTimer(false));
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (_) {}
+    }
+
+    function addLapRow(sup, inc, confText, supProbs, incProbs, manual = false) {
+      lapCounter++;
+      const timeStr = new Date().toTimeString().slice(0, 8);
+      sessionRecords.push({
+        lap: lapCounter,
+        time: timeStr,
+        sup,
+        inc,
+        conf: confText,
+        pCar: supProbs ? supProbs.c : '',
+        pGra: supProbs ? supProbs.g : '',
+        pSen: supProbs ? supProbs.s : '',
+        pBaj: incProbs ? incProbs.b : '',
+        pLla: incProbs ? incProbs.l : '',
+        pSub: incProbs ? incProbs.s : '',
+        type: manual ? 'MANUAL' : 'AUTO'
+      });
+
+      const tbody = document.getElementById('lapTableBody');
+      if (lapCounter === 1) tbody.innerHTML = '';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${String(lapCounter).padStart(2, '0')}</td>
+        <td>${timeStr}</td>
+        <td><strong>${sup}</strong></td>
+        <td><strong>${inc}</strong></td>
+        <td>${confText}</td>
+      `;
+      tbody.prepend(tr);
+      document.getElementById('lapCount').textContent = lapCounter;
+    }
+
+    document.getElementById('lapBtn').addEventListener('click', () => {
+      const sup = document.getElementById('supValue').textContent;
+      const inc = document.getElementById('incValue').textContent;
+      const c1 = document.getElementById('confSupVal').textContent;
+      const c2 = document.getElementById('confIncVal').textContent;
+      addLapRow(sup, inc, `${c1}/${c2}%`, latestSupProbs, latestIncProbs, true);
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!sessionRecords.length) return;
+      const header = 'Tramo,Hora,Superficie,Inclinacion,Confianza,Prob_Carretera,Prob_Grava,Prob_Sendero,Prob_Bajada,Prob_Llano,Prob_Subida,Tipo\n';
+      const rows = sessionRecords.map(r =>
+        `${r.lap},${r.time},${r.sup},${r.inc},${r.conf},${r.pCar},${r.pGra},${r.pSen},${r.pBaj},${r.pLla},${r.pSub},${r.type}`
+      ).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ruta_telemetria_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function updateDisplay(sup, supConf, supMs, inc, incConf, incMs, supProbs, incProbs) {
+      document.getElementById('supValue').textContent = sup;
+      document.getElementById('supConfHeader').textContent = `${supConf} %`;
+      document.getElementById('supBar').style.width = `${Math.min(100, Math.max(0, supConf))}%`;
+      if (SUP_GRAPHICS[sup]) document.getElementById('supGraphic').innerHTML = SUP_GRAPHICS[sup];
+
+      document.getElementById('incValue').textContent = inc;
+      document.getElementById('incConfHeader').textContent = `${incConf} %`;
+      document.getElementById('incBar').style.width = `${Math.min(100, Math.max(0, incConf))}%`;
+      if (INC_GRAPHICS[inc]) document.getElementById('incGraphic').innerHTML = INC_GRAPHICS[inc];
+
+      document.getElementById('confSupVal').textContent = supConf;
+      document.getElementById('confIncVal').textContent = incConf;
+      document.getElementById('latSupVal').textContent = supMs;
+      document.getElementById('latIncVal').textContent = incMs;
+
+      if (supProbs) {
+        latestSupProbs = supProbs;
+        document.getElementById('pctC').textContent = supProbs.c;
+        document.getElementById('barC').style.width = `${supProbs.c}%`;
+        document.getElementById('pctG').textContent = supProbs.g;
+        document.getElementById('barG').style.width = `${supProbs.g}%`;
+        document.getElementById('pctS').textContent = supProbs.s;
+        document.getElementById('barS').style.width = `${supProbs.s}%`;
+      } else {
+        const c = sup === 'CARRETERA' ? supConf : Math.round((100 - supConf) / 2);
+        const g = sup === 'GRAVA' ? supConf : Math.round((100 - supConf) / 2);
+        const s = sup === 'SENDERO' ? supConf : Math.round((100 - supConf) / 2);
+        latestSupProbs = { c, g, s };
+        document.getElementById('pctC').textContent = c;
+        document.getElementById('barC').style.width = `${c}%`;
+        document.getElementById('pctG').textContent = g;
+        document.getElementById('barG').style.width = `${g}%`;
+        document.getElementById('pctS').textContent = s;
+        document.getElementById('barS').style.width = `${s}%`;
+      }
+
+      if (incProbs) {
+        latestIncProbs = incProbs;
+      } else {
+        latestIncProbs = {
+          b: inc === 'BAJADA' ? incConf : Math.round((100 - incConf) / 2),
+          l: inc === 'LLANO'  ? incConf : Math.round((100 - incConf) / 2),
+          s: inc === 'SUBIDA' ? incConf : Math.round((100 - incConf) / 2)
+        };
+      }
+
+      if (sup !== prevSup || inc !== prevInc) {
+        prevSup = sup;
+        prevInc = inc;
+        addLapRow(sup, inc, `${supConf}/${incConf}%`, latestSupProbs, latestIncProbs, false);
+      }
+    }
+
+    function parseLine(line) {
+      const clean = line.trim();
+      if (!clean) return;
+      document.getElementById('rxDebug').textContent = `RX BLE: ${clean}`;
+
+      const calMatch = clean.match(/^CAL_OK,(-?\d+(?:\.\d+)?)$/i);
+      if (calMatch) {
+        const deg = parseFloat(calMatch[1]);
+        const sign = deg >= 0 ? '+' : '';
+        const diffNote = Math.abs(deg) > 3.0
+          ? 'VARÍA RESPECTO A LA ORIGINAL'
+          : 'SIMILAR A LA ORIGINAL';
+        showCalBanner('ok', `OFFSET PITCH: ${sign}${deg.toFixed(1)}° (${diffNote})`);
+        return;
+      }
+
+      const fullCompactMatch = clean.match(/^([CGS]),(\d+),(\d+),(\d+),(\d+)\|([BLS]),(\d+),(\d+),(\d+),(\d+)$/i);
+      if (fullCompactMatch) {
+        const sCode = fullCompactMatch[1].toUpperCase();
+        const sup = SUP_MAP[sCode] || sCode;
+        const supProbs = {
+          c: parseInt(fullCompactMatch[2], 10),
+          g: parseInt(fullCompactMatch[3], 10),
+          s: parseInt(fullCompactMatch[4], 10)
+        };
+        const supConf = sCode === 'C' ? supProbs.c : (sCode === 'G' ? supProbs.g : supProbs.s);
+
+        const iCode = fullCompactMatch[6].toUpperCase();
+        const inc = INC_MAP[iCode] || iCode;
+        const incProbs = {
+          b: parseInt(fullCompactMatch[7], 10),
+          l: parseInt(fullCompactMatch[8], 10),
+          s: parseInt(fullCompactMatch[9], 10)
+        };
+        const incConf = iCode === 'B' ? incProbs.b : (iCode === 'L' ? incProbs.l : incProbs.s);
+
+        updateDisplay(
+          sup, supConf, fullCompactMatch[5],
+          inc, incConf, fullCompactMatch[10],
+          supProbs, incProbs
+        );
+        return;
+      }
+
+      const compactMatch = clean.match(/^([CGS]),(\d+),(\d+)\|([BLS]),(\d+),(\d+)$/i);
+      if (compactMatch) {
+        const sup = SUP_MAP[compactMatch[1].toUpperCase()] || compactMatch[1];
+        const inc = INC_MAP[compactMatch[4].toUpperCase()] || compactMatch[4];
+        updateDisplay(
+          sup, parseInt(compactMatch[2], 10), compactMatch[3],
+          inc, parseInt(compactMatch[5], 10), compactMatch[6],
+          null, null
+        );
+        return;
+      }
+
+      const stdMatch = clean.match(/SUP:\s*([a-zA-Z]+)\s*\((\d+)%,\s*(\d+)ms\)\s*\|\s*INC:\s*([a-zA-Z]+)\s*\((\d+)%,\s*(\d+)ms\)/i);
+      if (stdMatch) {
+        updateDisplay(
+          stdMatch[1].toUpperCase(), parseInt(stdMatch[2], 10), stdMatch[3],
+          stdMatch[4].toUpperCase(), parseInt(stdMatch[5], 10), stdMatch[6],
+          null, null
+        );
+        return;
+      }
+
+      const dbgMatch = clean.match(/SUP\[C:(\d+)\s+G:(\d+)\s+S:(\d+)\]->([a-zA-Z]+)\s*\|\s*INC\[B:(\d+)\s+L:(\d+)\s+S:(\d+)\]->([a-zA-Z]+)/i);
+      if (dbgMatch) {
+        const supProbs = { c: parseInt(dbgMatch[1], 10), g: parseInt(dbgMatch[2], 10), s: parseInt(dbgMatch[3], 10) };
+        const incProbs = { b: parseInt(dbgMatch[5], 10), l: parseInt(dbgMatch[6], 10), s: parseInt(dbgMatch[7], 10) };
+        const supConf = Math.max(supProbs.c, supProbs.g, supProbs.s);
+        const incConf = Math.max(incProbs.b, incProbs.l, incProbs.s);
+        updateDisplay(dbgMatch[4].toUpperCase(), supConf, '--', dbgMatch[8].toUpperCase(), incConf, '--', supProbs, incProbs);
+      }
+    }
+
+    function handleNotifications(event) {
+      const chunk = new TextDecoder('utf-8').decode(event.target.value);
+      pktCount++;
+      document.getElementById('pktCounter').textContent = `PKT:${pktCount}`;
+
+      if (!chunk.includes('\n') && (chunk.includes('|') || chunk.startsWith('CAL_OK'))) {
+        parseLine(chunk);
+        return;
+      }
+
+      rxBuffer += chunk;
+      if (rxBuffer.includes('\n')) {
+        const lines = rxBuffer.split('\n');
+        rxBuffer = lines.pop();
+        lines.forEach(parseLine);
+      } else if (rxBuffer.length > 120) {
+        parseLine(rxBuffer);
+        rxBuffer = '';
+      }
+    }
+
+    async function connectBLE() {
+      const btn = document.getElementById('connectBtn');
+      const dot = document.getElementById('bleDot');
+      const lbl = document.getElementById('bleLabel');
+
+      if (bleDevice && bleDevice.gatt.connected) {
+        bleDevice.gatt.disconnect();
+        return;
+      }
+
+      if (!navigator.bluetooth) {
+        alert('Web Bluetooth no disponible. Abre la página por HTTPS o localhost en Chrome.');
+        return;
+      }
+
+      try {
+        lbl.textContent = 'BUSCANDO';
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ name: 'BiciIA_Live' }, { services: [UART_SERVICE_UUID] }],
+          optionalServices: [UART_SERVICE_UUID]
+        });
+
+        bleDevice.addEventListener('gattserverdisconnected', () => {
+          dot.className = 'ble-dot';
+          lbl.textContent = 'BLE OFF';
+          btn.textContent = 'CONECTAR';
+          btn.className = 'hw-btn primary';
+          rxCharBLE = null;
+        });
+
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(UART_SERVICE_UUID);
+        const txCharacteristic = await service.getCharacteristic(UART_TX_CHAR_UUID);
+        rxCharBLE = await service.getCharacteristic(UART_RX_CHAR_UUID);
+
+        await txCharacteristic.startNotifications();
+        txCharacteristic.addEventListener('characteristicvaluechanged', handleNotifications);
+
+        dot.className = 'ble-dot connected';
+        lbl.textContent = 'BLE ON';
+        btn.textContent = 'DESCONECTAR';
+        btn.className = 'hw-btn danger';
+        document.getElementById('rxDebug').textContent = 'RX BLE: suscrito a notificaciones...';
+
+        toggleTimer(true);
+        requestWakeLock();
+      } catch (err) {
+        dot.className = 'ble-dot error';
+        lbl.textContent = 'ERR BLE';
+        document.getElementById('rxDebug').textContent = `ERR: ${err.message}`;
+      }
+    }
+
+    document.getElementById('connectBtn').addEventListener('click', connectBLE);
+  </script>
+</body>
+</html>
