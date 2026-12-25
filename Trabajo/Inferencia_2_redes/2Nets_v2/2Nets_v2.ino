@@ -23,6 +23,8 @@ BLECharacteristic txChar("6E400003-B5A3-F393-E0A9-E50E24DCCA9E", BLENotify, 32);
 #define STEP_INC_SAMPLES    119   // Inferencia de inclinación cada ~1.0 s
 
 // ================= CALIBRACIÓN DE MONTAJE (PITCH) =================
+// Ángulo pitch de referencia de la bici original en llano (-21.70°)
+static const float THETA_ORIG_RAD = -0.378759f;
 static float pitch_cos = 1.0f;       // cos(0) = 1 (sin rotación al arrancar)
 static float pitch_sin = 0.0f;       // sin(0) = 0
 static bool  calibrando = false;
@@ -218,8 +220,9 @@ void loop() {
 
       // Ángulo de pitch inicial en el plano X-Z (cambia mean_ax por mean_ay si el eje longitudinal es Y)
       float theta0 = atan2f(mean_ax, mean_az);
-      pitch_cos = cosf(-theta0);
-      pitch_sin = sinf(-theta0);
+      float delta = THETA_ORIG_RAD - theta0;
+      pitch_cos = cosf(delta);
+      pitch_sin = sinf(delta);
 
       // Reiniciamos el suavizado de inclinación para que responda al instante
       first_inc = true;
