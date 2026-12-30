@@ -39,6 +39,9 @@ Trabajo centrado en la detección de comportamiento de conducción y clasificaci
 
 Detección de tipo de superficie e inclinación:
 
+
+![Diagrama del sistema](Trabajo/3_Figuras/Imagen_explicacion_proceso.jpg)
+
 1. **Revisión sistemática (PRISMA 2020):** Búsqueda, cribado y evaluación de estudios primarios sobre reconocimiento de maniobras y superficies con IMU parecidos.
 2. **Validación experimental:** Adquisición y prueba en ruta real con Arduino Nano 33 BLE.
 3. **Artículo final:** Resultados, matrices de confusión, comparativas y conclusiones (`Trabajo/04_articulo_final/`).
