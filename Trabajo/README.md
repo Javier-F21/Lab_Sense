@@ -51,3 +51,16 @@ Trabajo/
 ├── 4_Videos/                          # Vídeos demostrativos de las pruebas en campo
 ├── 5_Artículo/                        # Manuscrito final del estudio (.html / .pdf)
 └── 6_Presentación/                    # Diapositivas en formato Pecha Kucha (4 min)
+
+## ✅ Estado del proyecto
+
+- [x] Revisión sistemática / estado de la cuestión (PRISMA 2020 y marco PICOS).
+- [x] Montaje del Arduino Nano 33 BLE en el cuadro de la bicicleta.
+- [x] Código de extracción de datos (Data Logger IMU).
+- [x] Captura de datos IMU en ruta real en formato CSV.
+- [x] Análisis de datos y evaluación de modelos (superficie y pendiente).
+- [x] Entrenamiento en Edge Impulse y optimización de modelos cuantizados (`int8`).
+- [x] Despliegue (*Deployment*) como librería C++ para Arduino.
+- [x] Código final de inferencia en placa integrado (muestreo + análisis + envío).
+- [x] Transmisión inalámbrica por BLE y visualización en tiempo real en smartphone.
+- [x] Validación experimental en campo y generación de gráficas/artículo final.
