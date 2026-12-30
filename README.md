@@ -1,5 +1,3 @@
-# Lab_Sense
-
 # Lab_Sense — Laboratorio de Sensores (2026–2027)
 
 **Autor:** Javier Fernández (`Javier-F21`)  
