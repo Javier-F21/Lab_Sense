@@ -33,7 +33,7 @@ El flujo de trabajo seguido en el proyecto consta de 6 fases:
 
 | Montaje en bicicleta | Terreno: Carretera | Terreno: Grava | Terreno: Sendero |
 | :---: | :---: | :---: | :---: |
-| ![Montaje](3_Figuras/3_FigurasMontaje_2.jpg) | ![Carretera](3_Figuras/Terreno_carretera.png) | ![Grava](3_Figuras/Terreno_Grava.jpg) | ![Sendero](3_Figuras/Terreno_Sendero.jpg) |
+| ![Montaje](3_Figuras/3_FigurasMontaje_2.jpg) | ![Carretera](3_Figuras/Terreno_carretera.jpg) | ![Grava](3_Figuras/Terreno_Grava.jpg) | ![Sendero](3_Figuras/Terreno_Sendero.jpg) |
 
 ---
 
