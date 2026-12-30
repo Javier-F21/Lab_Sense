@@ -10,7 +10,7 @@
 
 ## 📌 Resumen del Proyecto
 
-Este proyecto desarrolla y valida un sistema embebido capaz de **clasificar en tiempo real el tipo de superficie** (*carretera*, *grava*, *sendero*) y el **perfil de pendiente** (*subida*, *llano*, *bajada*) durante la práctica del ciclismo[cite: 9]. Todo el procesado y la inferencia se ejecutan de forma local (**TinyML**) sobre un **Arduino Nano 33 BLE** fijado al cuadro de la bicicleta, enviando los resultados de forma inalámbrica mediante **BLE** a una interfaz en el smartphone montado en el manillar[cite: 8, 9].
+Este proyecto desarrolla y valida un sistema embebido capaz de **clasificar en tiempo real el tipo de superficie** (*carretera*, *grava*, *sendero*) y el **perfil de pendiente** (*subida*, *llano*, *bajada*) durante la práctica del ciclismo. Todo el procesado y la inferencia se ejecutan de forma local (**TinyML**) sobre un **Arduino Nano 33 BLE** fijado al cuadro de la bicicleta, enviando los resultados de forma inalámbrica mediante **BLE** a una interfaz en el smartphone montado en el manillar.
 
 ---
 
@@ -18,22 +18,22 @@ Este proyecto desarrolla y valida un sistema embebido capaz de **clasificar en t
 
 ![Diagrama del sistema](3_Figuras/Imagen_explicacion_proceso.jpeg)
 
-El flujo de trabajo seguido en el proyecto consta de 6 fases[cite: 9]:
+El flujo de trabajo seguido en el proyecto consta de 6 fases:
 
-1. **Montaje en la bicicleta:** Arduino Nano 33 BLE con IMU de 6 ejes (acelerómetro + giroscopio) fijado al tubo superior del cuadro y alimentado por batería externa USB[cite: 8, 9].
-2. **Extracción de datos:** Muestreo continuo de la IMU a 100 Hz en ruta real, etiquetando los distintos tramos y guardando los registros en archivos CSV en bruto[cite: 9].
-3. **Dataset y análisis:** Filtrado y segmentación en ventanas de 1500 ms, análisis espectral/temporal, correlación y balanceo de clases (*superficie*: carretera, grava, sendero; *pendiente*: subida, llano, bajada)[cite: 9].
-4. **Entrenamiento en Edge Impulse:** Extracción de características (DSP), optimización con EON Tuner y generación de modelos cuantizados (`int8`) para microcontrolador[cite: 9].
-5. **Despliegue (*Deployment*):** Exportación del modelo unificado como librería C++ optimizada en memoria RAM/Flash para el Arduino Nano 33 BLE[cite: 9].
-6. **Inferencia en tiempo real:** Captura de ventanas IMU, inferencia continua en placa (<30 ms) y transmisión inalámbrica por **BLE** al smartphone en el manillar para visualizar la superficie y la pendiente detectadas[cite: 8, 9].
+1. **Montaje en la bicicleta:** Arduino Nano 33 BLE con IMU de 6 ejes (acelerómetro + giroscopio) fijado al tubo superior del cuadro y alimentado por batería externa USB.
+2. **Extracción de datos:** Muestreo continuo de la IMU a 100 Hz en ruta real, etiquetando los distintos tramos y guardando los registros en archivos CSV en bruto.
+3. **Dataset y análisis:** Filtrado y segmentación en ventanas de 1500 ms, análisis espectral/temporal, correlación y balanceo de clases (*superficie*: carretera, grava, sendero; *pendiente*: subida, llano, bajada).
+4. **Entrenamiento en Edge Impulse:** Extracción de características (DSP), optimización con EON Tuner y generación de modelos cuantizados (`int8`) para microcontrolador.
+5. **Despliegue (*Deployment*):** Exportación del modelo unificado como librería C++ optimizada en memoria RAM/Flash para el Arduino Nano 33 BLE.
+6. **Inferencia en tiempo real:** Captura de ventanas IMU, inferencia continua en placa (<30 ms) y transmisión inalámbrica por **BLE** al smartphone en el manillar para visualizar la superficie y la pendiente detectadas.
 
 ---
 
 ## 🚲 Montaje Real y Terrenos Evaluados
 
-| Montaje en bicicleta | Terreno: Grava | Terreno: Sendero |
-| :---: | :---: | :---: |
-| ![Montaje](3_Figuras/3_FigurasMontaje_2.jpg) | ![Grava](3_Figuras/Terreno_Grava.jpg) | ![Sendero](3_Figuras/Terreno_Sendero.jpg) |
+| Montaje en bicicleta | Terreno: Carretera | Terreno: Grava | Terreno: Sendero |
+| :---: | :---: | :---: | :---: |
+| ![Montaje](3_Figuras/3_FigurasMontaje_2.jpg) | ![Carretera](3_Figuras/Terreno_carretera.png) | ![Grava](3_Figuras/Terreno_Grava.jpg) | ![Sendero](3_Figuras/Terreno_Sendero.jpg) |
 
 ---
 
