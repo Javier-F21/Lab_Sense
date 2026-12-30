@@ -20,7 +20,7 @@ El trabajo se estructura en dos bloques complementarios:
 
 ## 🚲 Montaje en la Bicicleta
 
-![Montaje del sistema en la bicicleta](3_Figuras/Montaje_2.jpg)
+![Montaje del sistema en la bicicleta](3_Figuras/Imagen_explicacion_proceso.jpg)
 
 * **Nodo de captura e inferencia:** Arduino Nano 33 BLE montado sobre una protoboard fijada al tubo superior del cuadro y alimentado por batería externa USB.
 * **Referencia de ruta:** Ciclocomputador Polar V650 en la potencia para el registro de sesión.
