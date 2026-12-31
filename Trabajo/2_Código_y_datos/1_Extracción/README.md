@@ -64,7 +64,7 @@ La aplicación web se abre en Chrome en Android (*Web Bluetooth* requiere HTTPS 
 <!-- Cuando subas la captura a Trabajo/3_Figuras/, descomenta la línea de abajo -->
 <!-- ![Interfaz de captura en el móvil](../../3_Figuras/captura_html_movil.png) -->
 
-*(Espacio reservado para la captura de pantalla de `captura_bici.html`).*
+
 
 ---
 
