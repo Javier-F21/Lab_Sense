@@ -17,14 +17,14 @@ Esta carpeta recoge los **registros inerciales en crudo (`.csv`)** capturados en
 
 ---
 
-## ðŸ—ºï¸ CampaÃ±as de ExtracciÃ³n y Rutas de Prueba (Siempre Rutas Distintas)
+## ðŸ—ºï¸?CampaÃ±as de ExtracciÃ³n y Rutas de Prueba (Siempre Rutas Distintas)
 
 Para evitar que los modelos memorizasen un recorrido concreto y asegurar una validaciÃ³n realista, **tanto el entrenamiento como todas las pruebas se realizaron en rutas completamente diferentes**:
 
 | Fecha | Fase | Ruta / UbicaciÃ³n | Bicicleta / Usuario |
 | :--- | :--- | :--- | :--- |
-| **3 de diciembre** | ExtracciÃ³n de datos (Entrenamiento) | **El Verde** â†’ **Torrecilla de Valmadrid** | Bicicleta principal (referencia) |
-| **8 de diciembre** | Test en campo | **Juslibol â€“ Monzalbarba** | Bicicleta principal (referencia) |
+| **3 de diciembre** | ExtracciÃ³n de datos (Entrenamiento) | **El Verde** â†?**Torrecilla de Valmadrid** | Bicicleta principal (referencia) |
+| **8 de diciembre** | Test en campo | **Juslibol â€?Monzalbarba** | Bicicleta principal (referencia) |
 | **19 de diciembre** | Test en campo | **Las Planas** | Bicicleta principal (referencia) |
 | **25 y 27 de diciembre** | Test de generalizaciÃ³n (otro usuario/bici) | **Las Navas del MarquÃ©s (Ãvila)** | Segunda bicicleta (otro usuario) |
 
@@ -43,6 +43,24 @@ Para optimizar el aprendizaje y el rendimiento en el **Arduino Nano 33 BLE**, en
 2. **Modelo de InclinaciÃ³n / Pendiente (3 clases):** `llano`, `subida`, `bajada` (se centra en la inclinaciÃ³n y componente gravitatoria de baja frecuencia).
 
 > Esta separaciÃ³n evita el desequilibrio de datos al no tener que cubrir todas las combinaciones posibles de 3Ã—3 clases y permite ajustar el procesado de seÃ±al de cada red en Edge Impulse de forma Ã³ptima.
+
+---
+## ?? Qu¨¦ datos se registraban para validar el sistema (Telemetr¨ªa en campo)
+
+Para comprobar de forma objetiva si los modelos funcionaban correctamente en rutas reales, la aplicaci¨®n web exportaba un registro `.csv` en cada salida (por ejemplo, **`ruta_telemetria_2026-12-19.csv`** en Las Planas, con **397 tramos** registrados entre las `10:19:34` y las `11:54:52`).
+
+Posteriormente, estos registros se cruzaban temporalmente con la **referencia real (GPX / TCX / CSV del Polar V650)** ¡ªque aporta coordenadas GPS, altitud barom¨¦trica, distancia y velocidad¡ª para calcular la pendiente real ($\Delta\text{altitud}/\Delta\text{distancia}$) y generar matrices de confusi¨®n y m¨¦tricas de precisi¨®n.
+
+### Estructura del archivo de telemetr¨ªa (`ruta_telemetria_*.csv`)
+
+```csv
+Tramo,Hora,Superficie,Inclinacion,Confianza,Prob_Carretera,Prob_Grava,Prob_Sendero,Prob_Bajada,Prob_Llano,Prob_Subida,Tipo
+1,10:19:34,CARRETERA,LLANO,100/58%,100,0,0,19,58,23,AUTO
+2,10:19:48,CARRETERA,BAJADA,100/42%,100,0,0,42,41,17,AUTO
+...
+395,11:54:39,GRAVA,BAJADA,57/60%,31,57,11,60,39,1,AUTO
+396,11:54:41,CARRETERA,BAJADA,71/47%,71,24,5,47,52,1,AUTO
+397,11:54:52,CARRETERA,LLANO,99/83%,99,0,0,17,83,0,AUTO
 
 ---
 
