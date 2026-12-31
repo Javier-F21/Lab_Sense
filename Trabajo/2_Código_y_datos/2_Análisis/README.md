@@ -17,14 +17,14 @@ Esta carpeta recoge los **registros inerciales en crudo (`.csv`)** capturados en
 
 ---
 
-## 🗺�?Campañas de Extracción y Rutas de Prueba (Siempre Rutas Distintas)
+## 🗺️ Campañas de Extracción y Rutas de Prueba (Siempre Rutas Distintas)
 
 Para evitar que los modelos memorizasen un recorrido concreto y asegurar una validación realista, **tanto el entrenamiento como todas las pruebas se realizaron en rutas completamente diferentes**:
 
 | Fecha | Fase | Ruta / Ubicación | Bicicleta / Usuario |
 | :--- | :--- | :--- | :--- |
-| **3 de diciembre** | Extracción de datos (Entrenamiento) | **El Verde** �?**Torrecilla de Valmadrid** | Bicicleta principal (referencia) |
-| **8 de diciembre** | Test en campo | **Juslibol �?Monzalbarba** | Bicicleta principal (referencia) |
+| **3 de diciembre** | Extracción de datos (Entrenamiento) | **El Verde** → **Torrecilla de Valmadrid** | Bicicleta principal (referencia) |
+| **8 de diciembre** | Test en campo | **Juslibol – Monzalbarba** | Bicicleta principal (referencia) |
 | **19 de diciembre** | Test en campo | **Las Planas** | Bicicleta principal (referencia) |
 | **25 y 27 de diciembre** | Test de generalización (otro usuario/bici) | **Las Navas del Marqués (Ávila)** | Segunda bicicleta (otro usuario) |
 
@@ -45,13 +45,14 @@ Para optimizar el aprendizaje y el rendimiento en el **Arduino Nano 33 BLE**, en
 > Esta separación evita el desequilibrio de datos al no tener que cubrir todas las combinaciones posibles de 3×3 clases y permite ajustar el procesado de señal de cada red en Edge Impulse de forma óptima.
 
 ---
-## ?? Qu�� datos se registraban para validar el sistema (Telemetr��a en campo)
 
-Para comprobar de forma objetiva si los modelos funcionaban correctamente en rutas reales, la aplicaci��n web exportaba un registro `.csv` en cada salida (por ejemplo, **`ruta_telemetria_2026-12-19.csv`** en Las Planas, con **397 tramos** registrados entre las `10:19:34` y las `11:54:52`).
+## 📈 Qué datos se registraban para validar el sistema (Telemetría en campo)
 
-Posteriormente, estos registros se cruzaban temporalmente con la **referencia real (GPX / TCX / CSV del Polar V650)** ��que aporta coordenadas GPS, altitud barom��trica, distancia y velocidad�� para calcular la pendiente real ($\Delta\text{altitud}/\Delta\text{distancia}$) y generar matrices de confusi��n y m��tricas de precisi��n.
+Para comprobar de forma objetiva si los modelos funcionaban correctamente en rutas reales, la aplicación web exportaba un registro `.csv` en cada salida (por ejemplo, **`ruta_telemetria_2026-12-19.csv`** en Las Planas, con **397 tramos** registrados entre las `10:19:34` y las `11:54:52`).
 
-### Estructura del archivo de telemetr��a (`ruta_telemetria_*.csv`)
+Posteriormente, estos registros se cruzaban temporalmente con la **referencia real (GPX / TCX / CSV del Polar V650)** —que aporta coordenadas GPS, altitud barométrica, distancia y velocidad— para calcular la pendiente real ($\Delta\text{altitud}/\Delta\text{distancia}$) y generar matrices de confusión y métricas de precisión.
+
+### Estructura del archivo de telemetría (`ruta_telemetria_*.csv`)
 
 ```csv
 Tramo,Hora,Superficie,Inclinacion,Confianza,Prob_Carretera,Prob_Grava,Prob_Sendero,Prob_Bajada,Prob_Llano,Prob_Subida,Tipo
@@ -61,27 +62,3 @@ Tramo,Hora,Superficie,Inclinacion,Confianza,Prob_Carretera,Prob_Grava,Prob_Sende
 395,11:54:39,GRAVA,BAJADA,57/60%,31,57,11,60,39,1,AUTO
 396,11:54:41,CARRETERA,BAJADA,71/47%,71,24,5,47,52,1,AUTO
 397,11:54:52,CARRETERA,LLANO,99/83%,99,0,0,17,83,0,AUTO
-
----
-
-## 📊 Reto Principal: Diferencia de Geometría entre Bicicletas ($\approx 9^\circ$)
-
-<p align="center">
-  <img src="Diferencia_bicicletas.png" width="700" alt="Superposición de las dos bicicletas mostrando la diferencia de ángulo en el tubo superior donde va montado el sensor">
-</p>
-
-*(Las imágenes individuales de ambos cuadros se encuentran en [`comp_bicis.pptx`](comp_bicis.pptx)).*
-
-### ¿Qué ocurrió al cambiar de bicicleta en Ávila?
-Al probar el modelo entrenado en la **segunda bicicleta** (rutas de Las Navas del Marqués, 25 y 27 de diciembre), se detectó un problema crítico en la **predicción de inclinación**:
-
-* **Sobreajuste al ángulo del cuadro:** Como se aprecia en la superposición superior (línea amarilla vs. línea roja en el tubo donde se sujeta la caja del sensor), la geometría de ambos cuadros presenta una **diferencia de inclinación de casi $9^\circ$** entre una bicicleta y otra.
-* **Sesgo sistemático hacia `SUBIDA`:** La red neuronal había aprendido implícitamente el ángulo estático de reposo de la bicicleta de extracción. Al montar la IMU en una bicicleta con el tubo $\approx 9^\circ$ más inclinado, el modelo interpretaba el llano con ese offset gravitatorio y **clasificaba casi todo el recorrido como `SUBIDA`**, salvo en bajadas con una pendiente lo suficientemente pronunciada como para compensar esos $9^\circ$.
-
-### Solución adoptada en la implementación final
-Este hallazgo motivó añadir en la fase de inferencia (`../3_Implementación_inferencia/`) un mecanismo de **compensación de inclinación / calibración en llano (`CAL LLANO`)** que mide el offset inicial de la bicicleta antes de iniciar la ruta y corrige la orientación de la señal de aceleración respecto a la gravedad, permitiendo que el modelo sea reutilizable en cuadros con distinta geometría.
-
----
-
-## 🚀 Siguiente paso
-Los modelos resultantes tras este análisis y entrenamiento en Edge Impulse se exportaron como librería C++ cuantizada (`Reconoce_Superficie_inferencing.zip`) para su ejecución en tiempo real en el microcontrolador dentro de [`../3_Implementación_inferencia/`](../3_Implementación_inferencia/).
