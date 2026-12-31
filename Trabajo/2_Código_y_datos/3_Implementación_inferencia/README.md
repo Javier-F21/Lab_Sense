@@ -146,13 +146,16 @@ Sobre las probabilidades suavizadas se aplican dos capas de estabilidad directam
 
 \---
 
-### 5\. Autocalibración de inclinación en llano (`CAL`)
+### 5. Autocalibración de inclinación en llano (`CAL`)
+Para compensar la diferencia geométrica entre bicicletas (~9° entre el cuadro de referencia y una segunda bici), el firmware escucha el comando `"CAL"` por BLE (`rxChar`), promedia las lecturas crudas durante 1 segundo (`119` muestras), calcula el ángulo de *pitch* inicial y aplica una rotación 2D antes de insertar los datos en `buf_imu`:
 
-Para compensar la diferencia geométrica entre bicicletas ($\\approx 9^\\circ$ entre el cuadro de referencia y una segunda bici), el firmware escucha el comando `"CAL"` por BLE (`rxChar`), promedia las lecturas crudas durante 1 segundo (`119` muestras), calcula el ángulo de *pitch* inicial $\\theta\_0 = \\operatorname{atan2}(\\bar{a}\_x, \\bar{a}\_z)$ y aplica una rotación 2D antes de insertar en `buf\_imu`:
+$$
+\theta_0 = \text{atan2}(\bar{a}_x, \bar{a}_z)
+$$
 
 ```cpp
-float ax\_cal = last\_ax \* pitch\_cos - last\_az \* pitch\_sin;
-float az\_cal = last\_ax \* pitch\_sin + last\_az \* pitch\_cos;
+float ax_cal = last_ax * pitch_cos - last_az * pitch_sin;
+float az_cal = last_ax * pitch_sin + last_az * pitch_cos;
 ```
 
 \---
