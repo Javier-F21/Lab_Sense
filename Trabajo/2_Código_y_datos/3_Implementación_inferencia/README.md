@@ -160,13 +160,14 @@ float az_cal = last_ax * pitch_sin + last_az * pitch_cos;
 
 \---
 
-### 6\. Comunicación BLE (`BiciIA\_Live` — Nordic UART Service)
+### 6. Comunicación BLE (`BiciIA_Live` — Nordic UART Service) e Interfaz Web
 
-* **UUID Servicio:** `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`
-* **UUID Característica RX (`BLEWrite`):** `6E400002-B5A3-F393-E0A9-E50E24DCCA9E` (comandos `"CAL"`).
-* **UUID Característica TX (`BLENotify`, 32 bytes):** `6E400003-B5A3-F393-E0A9-E50E24DCCA9E` (trama compacta con los 6 porcentajes y tiempos de inferencia, p. ej. `C,85,10,5,24|L,12,80,8,18`).
-* **Indicadores LED:** 🔴 Rojo (iniciando IMU) | 🔵 Azul (listo / libre) | 🟢 Verde (conectado por BLE).
+En `setup()`, la placa se anuncia como **`BiciIA_Live`** exponiendo el servicio estándar **Nordic UART Service (NUS)** en modo notificación (`BLENotify`)[cite: 5], con un intervalo de conexión rápido para minimizar la latencia. Mientras está conectada al PC por USB imprime por el Monitor Serie, y cuando va montada en la bicicleta con la *power bank* envía exactamente la misma trama por Bluetooth al móvil sin bloquear la ejecución si no hay ningún dispositivo conectado[cite: 5].
 
+El formato compacto que recibe la interfaz web (`RX BLE:`) sigue la estructura:
+
+```text
+RX BLE: <sup_clase>,<p_car>,<p_grv>,<p_snd>,<lat_sup_ms>|<inc_clase>,<p_llano>,<p_subida>,<p_bajada>,<lat_inc_ms>
 \---
 
 ## 🛠️ Requisitos y Compilación en Arduino IDE
