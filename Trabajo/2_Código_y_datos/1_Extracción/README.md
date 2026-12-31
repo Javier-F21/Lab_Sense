@@ -26,7 +26,7 @@ flowchart LR
 
 ## 🚲 Montaje, Ubicación y Alimentación
 
-* **Ubicación en el cuadro:** El sensor se coloca en el **tubo del cuadro justo detrás del eje/pipa de dirección** (en lugar del manillar) para reducir el ruido provocado por los giros bruscos, la vibración de los brazos y el movimiento del ciclista.
+* **Ubicación en el cuadro:** El sensor se coloca en el **tubo del cuadro justo detrás de la potencia de dirección** (en lugar del manillar) para reducir el ruido provocado por los giros bruscos, la vibración de los brazos y el movimiento del ciclista.
 * **Fijación:** La placa y la batería van sujetas de forma rígida e inmóvil dentro de una caja/soporte con bridas para evitar holguras que falseen la señal de la IMU.
 * **Alimentación autónoma:** Dado que el Arduino Nano 33 BLE opera a $3.3\text{ V}$ y no incluye cargador LiPo integrado, se alimenta mediante un **powerbank compacto USB** conectado directamente al puerto micro-USB (solución segura, regulada y con decenas de horas de autonomía).
 
