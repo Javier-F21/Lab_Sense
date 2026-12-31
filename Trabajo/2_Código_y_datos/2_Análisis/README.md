@@ -33,6 +33,7 @@ Para evitar que los modelos memorizasen un recorrido concreto y asegurar una val
 ## 🔄 De 9 categorías combinadas a 2 modelos independientes
 
 Durante la fase de extracción en campo (`../1_Extracción/`) se grabaron **9 clases combinadas** (superficie + pendiente):
+
 * **Carretera:** `carretera_llano`, `carretera_subida`, `carretera_bajada`
 * **Grava:** `grava_llano`, `grava_subida`, `grava_bajada`
 * **Sendero:** `sendero_llano`, `sendero_subida`, `sendero_bajada`
@@ -42,7 +43,7 @@ Para optimizar el aprendizaje y el rendimiento en el **Arduino Nano 33 BLE**, en
 1. **Modelo de Superficie (3 clases):** `carretera`, `grava`, `sendero` (se centra en las vibraciones e impactos de alta frecuencia).
 2. **Modelo de Inclinación / Pendiente (3 clases):** `llano`, `subida`, `bajada` (se centra en la inclinación y componente gravitatoria de baja frecuencia).
 
-> Esta separación evita el desequilibrio de datos al no tener que cubrir todas las combinaciones posibles de 3×3 clases y permite ajustar el procesado de señal de cada red en Edge Impulse de forma óptima.
+> Esta separación evita el desequilibrio de datos al no tener que cubrir todas las combinaciones posibles de $3 \times 3$ clases y permite ajustar el procesado de señal de cada red en Edge Impulse de forma óptima.
 
 ---
 
@@ -62,3 +63,65 @@ Tramo,Hora,Superficie,Inclinacion,Confianza,Prob_Carretera,Prob_Grava,Prob_Sende
 395,11:54:39,GRAVA,BAJADA,57/60%,31,57,11,60,39,1,AUTO
 396,11:54:41,CARRETERA,BAJADA,71/47%,71,24,5,47,52,1,AUTO
 397,11:54:52,CARRETERA,LLANO,99/83%,99,0,0,17,83,0,AUTO
+```
+
+| Columna | Descripción |
+| :--- | :--- |
+| **`Tramo` / `Hora`** | Identificador secuencial del segmento y marca de tiempo (`HH:MM:SS`) para sincronizar con el track GPX/TCX. |
+| **`Superficie` / `Inclinacion`** | Clase final asignada en tiempo real por cada modelo (`CARRETERA`, `GRAVA`, `SENDERO` y `BAJADA`, `LLANO`, `SUBIDA`). |
+| **`Confianza`** | Probabilidad máxima reportada por cada red en formato `SUP%/INC%` (p. ej. `100/58%`). |
+| **`Prob_Carretera`, `Prob_Grava`, `Prob_Sendero`** | Distribución completa de probabilidades (%) de la red de **Superficie** en bruto. |
+| **`Prob_Bajada`, `Prob_Llano`, `Prob_Subida`** | Distribución completa de probabilidades (%) de la red de **Inclinación** en bruto. |
+| **`Tipo`** | Modo de registro (`AUTO` cuando la clasificación es emitida automáticamente por el sistema). |
+
+### Resumen estadístico de las probabilidades en Las Planas ($n = 397$)
+
+| Clase | Media (%) | Mediana (%) | Desv. Est. (%) | Mín. – Máx. (%) |
+| :--- | :---: | :---: | :---: | :---: |
+| `Prob_Carretera` | 67.82 | 77.00 | 35.12 | 0 – 100 |
+| `Prob_Grava` | 6.26 | 1.00 | 11.60 | 0 – 68 |
+| `Prob_Sendero` | 25.80 | 13.00 | 30.11 | 0 – 99 |
+| `Prob_Bajada` | 19.96 | 12.00 | 22.16 | 0 – 99 |
+| `Prob_Llano` | 38.93 | 41.00 | 24.08 | 0 – 99 |
+| `Prob_Subida` | 40.98 | 36.00 | 32.68 | 0 – 100 |
+
+> **¿Por qué se guardaban las 6 probabilidades en bruto?**
+> Conservar `Prob_*` además de la etiqueta final permite auditar si los errores proceden de la red neuronal en sí (`argmax` en bruto) o de los umbrales y filtros temporales aplicados posteriormente en el código C++ (histéresis/suavizado). Por ejemplo, en la ruta de **Las Planas**, frente a la pendiente real del GPX con umbral $\pm 1.5\%$, la precisión en inclinación fue del **53.8 %** en bruto y **56.2 %** en el CSV original (subiendo al **60.4 %** con umbral $\pm 3.0\%$).
+
+---
+
+## 📊 Reto Principal: Diferencia de Geometría entre Bicicletas ($\approx 9^\circ$)
+
+<p align="center">
+  <img src="Diferencia_bicicletas.png" width="700" alt="Superposición de las dos bicicletas mostrando la diferencia de ángulo en el tubo superior donde va montado el sensor">
+</p>
+
+*(Las imágenes individuales de ambos cuadros se encuentran en [`comp_bicis.pptx`](comp_bicis.pptx)).*
+
+### 1. Qué ocurrió al cambiar de bicicleta (Las Navas del Marqués, 25 y 27 de diciembre)
+
+Al probar el sistema con **otra bicicleta y otro usuario** (para validar que el modelo no dependía de un único ciclista ni de una sola ruta), se observaron dos comportamientos muy distintos:
+
+* **Modelo de Superficie (funcionó correctamente):** La clasificación de *carretera / grava / sendero* depende principalmente de las **vibraciones dinámicas** (frecuencia y energía en acelerómetro y giroscopio). Como esas vibraciones apenas cambian al girar unos grados el sensor, el modelo siguió diferenciando bien el asfalto limpio, la grava y los tramos rotos de sendero.
+* **Modelo de Inclinación (sesgo sistemático hacia `SUBIDA`):** En la imagen superpuesta se observa claramente la diferencia entre ambas geometrías:
+  * **Línea roja:** bicicleta principal con la que se tomaron los datos de entrenamiento.
+  * **Línea amarilla:** segunda bicicleta utilizada en las pruebas de Ávila.
+  * **Bloque azul:** caja con el Arduino Nano 33 BLE y la batería fijados sobre el tubo superior en la misma posición relativa.
+
+La red neuronal de inclinación lee la **proyección estática del vector gravedad** en los ejes del acelerómetro. Como el tubo superior de la segunda bicicleta (amarilla) está **casi $9^\circ$ más inclinado hacia arriba** respecto al cuadro de referencia (rojo), en llano la IMU ya mide la misma componente longitudinal de gravedad que la bicicleta original en una cuesta arriba. No se trata de un fallo de aprendizaje, sino de un **sesgo de ángulo de montaje (*mounting-angle bias*)** que provocaba que casi toda la ruta se clasificase como **`SUBIDA`**, salvo en bajadas con una pendiente lo bastante pronunciada como para compensar esos $9^\circ$.
+
+### 2. Cómo se solucionó sin reentrenar la red (Calibración en llano)
+
+Para que el sistema funcione en **cualquier bicicleta y para cualquier usuario** sin necesidad de reentrenar los modelos en Edge Impulse, se añadió en la implementación final (`../3_Implementación_inferencia/`) un mecanismo de **autocalibración en llano (`CAL LLANO`)**:
+
+1. **Medición del vector de gravedad en parado:** Antes de iniciar la ruta, con la bicicleta apoyada en terreno llano durante 1–2 segundos, se calcula el promedio de $(a_x, a_y, a_z)$.
+2. **Cálculo del desfase de cabeceo (*pitch*):** Se determina el ángulo de inclinación del cuadro actual respecto al plano de referencia de la bicicleta de entrenamiento.
+3. **Rotación 2D de cada muestra:** Antes de introducir los datos en el buffer del modelo de **inclinación**, se aplica una matriz de rotación 2D sobre $(a_x, a_z)$ para llevar virtualmente la señal al plano de la bicicleta roja original.
+
+> *Nota bibliográfica:* Esta misma necesidad de trasladar los datos de bicicletas con distintos ángulos de montaje a un sistema de coordenadas común mediante calibración respecto a la gravedad está documentada en la literatura de clasificación de vías con bicicletas.
+
+---
+
+## 🚀 Siguiente paso
+
+Los modelos resultantes tras este análisis y entrenamiento en Edge Impulse se exportaron como librería C++ cuantizada (`Reconoce_Superficie_inferencing.zip`) para su ejecución en tiempo real en el microcontrolador dentro de [`../3_Implementación_inferencia/`](../3_Implementación_inferencia/).
