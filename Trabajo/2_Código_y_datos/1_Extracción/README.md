@@ -34,7 +34,7 @@ flowchart LR
 
 | Montaje en bicicleta | Móvil: Interfaz | Móvil: Capturando datos | Móvil: Inicio de captura |
 | :---: | :---: | :---: | :---: |
-| <img src="../../3_Figuras/3_FigurasMontaje_2.jpg" width="220" alt="Montaje"> | <img src="../../3_Figuras/Captura_Extrac_ini.png" width="220" alt="Inicio"> | <img src="../../3_Figuras/Captura_Extrac_capturando.png" width="220" alt="Captura"> | <img src="../../3_Figuras/Captura_Extrac_ini_carretera_llano%20(1).png" width="220" alt="Inicio Captura"> |
+| <img src="../../3_Figuras/3_FigurasMontaje_2.jpg" width="220" alt="Montaje"> | <img src="../../3_Figuras/Captura_Extrac_ini.png" width="220" alt="Inicio"> | <img src="../../3_Figuras/Captura_Extrac_capturando.png" width="220" alt="Captura"> | <img src="../../3_Figuras/Captura_Extrac_ini_carretera_llano.png" width="220" alt="Inicio Captura"> |
 
 ---
 
