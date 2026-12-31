@@ -27,4 +27,3 @@ Esta carpeta contiene el manuscrito final del artículo académico del proyecto 
 6. **VI. Conclusiones:** hallazgos principales y líneas de trabajo futuro (incorporación de velocidad instantánea y dataset multi-sujeto).
 ```[cite: 6, 7, 8, 9, 10]
 
-¿Quieres que revisemos también algún otro `README.md` o pasamos ya a la presentación Pecha Kucha?
