@@ -168,6 +168,7 @@ El formato compacto que recibe la interfaz web (`RX BLE:`) sigue la estructura:
 
 ```text
 RX BLE: <sup_clase>,<p_car>,<p_grv>,<p_snd>,<lat_sup_ms>|<inc_clase>,<p_llano>,<p_subida>,<p_bajada>,<lat_inc_ms>
+
 \---
 
 ## 🛠️ Requisitos y Compilación en Arduino IDE
