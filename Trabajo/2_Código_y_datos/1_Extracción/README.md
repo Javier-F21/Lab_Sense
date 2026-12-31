@@ -30,6 +30,13 @@ flowchart LR
 * **Fijación:** La placa y la batería van sujetas de forma rígida e inmóvil dentro de una caja/soporte con bridas para evitar holguras que falseen la señal de la IMU.
 * **Alimentación autónoma:** Dado que el Arduino Nano 33 BLE opera a $3.3\text{ V}$ y no incluye cargador LiPo integrado, se alimenta mediante un **powerbank compacto USB** conectado directamente al puerto micro-USB (solución segura, regulada y con decenas de horas de autonomía).
 
+
+
+| Montaje en bicicleta | Móvil: Interfaz | Móvil: Capturando datos | Móvil: Inicio de captura |
+| :---: | :---: | :---: | :---: |
+| <img src="3_Figuras/3_FigurasMontaje_2.jpg" width="220" alt="Montaje"> | <img src="3_Figuras/Captura_Extrac_ini.png" width="220" alt="Inicio"> | <img src="3_Figuras/Captura_Extrac_capturando.png" width="220" alt="<Captura"> | <img src="3_Figuras/Captura_Extrac_ini_carretera_llano.png" width="220" alt="Inicio Captura"> |
+---
+
 ---
 
 ## ⚙️ Arquitectura de Comunicación BLE y Muestreo
