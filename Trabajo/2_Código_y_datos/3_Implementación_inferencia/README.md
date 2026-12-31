@@ -168,10 +168,16 @@ El formato compacto que recibe la interfaz web (`RX BLE:`) sigue la estructura:
 
 ```text
 RX BLE: <sup_clase>,<p_car>,<p_grv>,<p_snd>,<lat_sup_ms>|<inc_clase>,<p_llano>,<p_subida>,<p_bajada>,<lat_inc_ms>
+```
+
+| Montaje en bicicleta | Móvil: Interfaz | Móvil: Ejemplo Detección | Móvil: Cálculo Compensación |
+| :---: | :---: | :---: | :---: |
+| <img src="../../3_Figuras/3_FigurasMontaje_2.jpg" width="220" alt="Montaje"> | <img src="../../3_Figuras/Captura_Compu.png" width="220" alt="Inicio"> | <img src="../../3_Figuras/Captura_Compu_2.png" width="220" alt="Captura"> | <img src="../../3_Figuras/Captura_Compu_Compensacion.png" width="220" alt="Inicio Captura"> |
+
 
 \---
 
-## 🛠️ Requisitos y Compilación en Arduino IDE
+### 🛠️ Requisitos y Compilación en Arduino IDE
 
 1. Instalar en el **Gestor de Tarjetas** el paquete *Arduino Mbed OS Nano Boards* y seleccionar **Arduino Nano 33 BLE**.
 2. Instalar las librerías **`ArduinoBLE`** y **`Arduino\_LSM9DS1`**.
