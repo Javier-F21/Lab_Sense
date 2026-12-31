@@ -5,7 +5,6 @@
 **Plataforma hardware:** Arduino Nano 33 BLE Sense (IMU 6-DOF + BLE)  
 **Manuscrito del estudio de la cuestión:** [Ver artículo completo](5_Artículo/articulo_edc_imu_tinyml_bicicletas.html) *(o versión PDF en `5_Artículo/`)*  
 **Fecha:** Diciembre 2026  
-Repositorio completo de la asignatura **Laboratorio de Sensores**, que recopila tanto las **prácticas de aprendizaje automático embebido (*TinyML*) con Edge Impulse** como el **proyecto de investigación y validación experimental** sobre detección de superficie y perfil de pendiente en bicicletas mediante IMU y *TinyML* (`BiciIA Live`).
 
 ---
 
@@ -41,13 +40,12 @@ El flujo de trabajo seguido en el proyecto consta de 6 fases:
 
 ```text
 Lab_Sense/
-├── README.md                                  # Portada principal (este documento)
-├── Practicas/                                 # Práctica 1: ML embebido con Edge Impulse
-│   ├── README.md
-│   ├── Tarea_2_reconocer_nombre/              # Reconocimiento de voz ("Javier") + LED
-│   ├── Tarea_3_reconoce_giro/                 # Clasificación de inclinaciones (Roll, Pitch, Yaw)
-│   ├── LabSense_reconocimiento_de_voz_inferencing.zip
-│   └── LabSense_Giros_inferencing.zip
+├── README.md                                 
+├── Practicas/                                
+│  
+│  
+│ 
+│   
 └── Trabajo/                                   # Proyecto principal: IMU + TinyML en bicicletas
     ├── README.md                              # Introducción y especificación
     ├── 0_Introducción/                        # Documentación introductoria del proyecto
@@ -66,8 +64,6 @@ Lab_Sense/
 
 ## ✅ Estado del proyecto
 
-- [x] Práctica 1 — Tarea 2: Reconocimiento de voz (palabra clave) y despliegue en Arduino Nano 33 BLE.
-- [x] Práctica 1 — Tarea 3: Reconocimiento de inclinaciones (Sensor Fusion IMU) con LED RGB.
 - [x] Revisión sistemática / estado de la cuestión (PRISMA 2020 y marco PICOS).
 - [x] Montaje del Arduino Nano 33 BLE en el cuadro de la bicicleta.
 - [x] Código de extracción de datos (Data Logger IMU por BLE a 119 Hz).
